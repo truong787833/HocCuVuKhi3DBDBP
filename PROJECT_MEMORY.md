@@ -26,3 +26,4 @@
   - Mở rộng kho học cụ lên **15 loại** (`WeaponCatalogExtra.kt` + `weapon_engine.js`): thêm Súng trường CKC, Trung liên RPK, Đại liên K57, Súng cối 60mm, Bọc phá, Mìn chống tăng & Mìn định hướng, Bom phá FAB-250, Súng máy phòng không 12,7mm, Xe tăng T-54/T-55, Máy bay Su-30MK2.
   - Bổ sung thanh tìm kiếm không dấu và bộ lọc danh mục binh chủng trên `HomeScreen.kt`.
   - Phát hành OTA lên GitHub Release `v1.2.0`.
+- **Nâng cấp v1.2.1 (Build 5):** Chuẩn hóa số liệu, quy trình tháo lắp & lưu ý an toàn cho CKC (5 bước), RPK (7 bước), Bọc phá, Mìn ĐH-10 và Súng máy 12,7mm. Phát hành OTA `v1.2.1`.
