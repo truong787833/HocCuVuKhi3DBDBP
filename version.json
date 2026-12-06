@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "buildNumber": 3,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.1.1/HocCuVuKhi3DBDBP-v1.1.1.apk",
-  "releaseNotes": "Chuẩn hóa 100% số liệu kỹ chiến thuật, thứ tự tháo lắp, quy tắc an toàn và bộ câu hỏi trắc nghiệm cho 5 loại vũ khí (AK, STV-215, K54, B41, Lựu đạn F1)."
+  "version": "1.2.0",
+  "buildNumber": 4,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.2.0/HocCuVuKhi3DBDBP-v1.2.0.apk",
+  "releaseNotes": "Mở rộng kho học cụ lên 15 loại (thêm CKC, Trung liên RPK, Đại liên K57, Cối 60mm, Bọc phá, Mìn chống tăng & Mìn định hướng, Bom phá FAB-250, Súng máy 12,7mm, Xe tăng T-54/T-55, Máy bay Su-30MK2) kèm thanh tìm kiếm và lọc theo binh chủng."
 }

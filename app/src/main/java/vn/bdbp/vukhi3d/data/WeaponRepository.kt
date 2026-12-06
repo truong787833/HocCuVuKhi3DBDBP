@@ -24,7 +24,7 @@ object WeaponRepository {
         k54(),
         luuDanF1(),
         b41()
-    )
+    ) + WeaponCatalogExtra.getExtraWeapons()
 
     fun linkExternalGlbUri(context: Context, weaponId: String, uri: Uri): Result<String> {
         return try {

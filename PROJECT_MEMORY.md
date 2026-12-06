@@ -22,3 +22,7 @@
 - **Nâng cấp v1.1.1 (Build 3):**
   - Chuẩn hóa toàn bộ số liệu kỹ chiến thuật, thứ tự tháo lắp (AK 7 bước, STV-215 5 bước, K54 5 bước, B41 4 bước, F1), lưu ý an toàn và bộ câu hỏi – đáp án trắc nghiệm theo tài liệu chuẩn của đơn vị.
   - Phát hành OTA lên GitHub Release `v1.1.1`.
+- **Nâng cấp v1.2.0 (Build 4):**
+  - Mở rộng kho học cụ lên **15 loại** (`WeaponCatalogExtra.kt` + `weapon_engine.js`): thêm Súng trường CKC, Trung liên RPK, Đại liên K57, Súng cối 60mm, Bọc phá, Mìn chống tăng & Mìn định hướng, Bom phá FAB-250, Súng máy phòng không 12,7mm, Xe tăng T-54/T-55, Máy bay Su-30MK2.
+  - Bổ sung thanh tìm kiếm không dấu và bộ lọc danh mục binh chủng trên `HomeScreen.kt`.
+  - Phát hành OTA lên GitHub Release `v1.2.0`.

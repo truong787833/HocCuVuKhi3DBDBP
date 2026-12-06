@@ -613,6 +613,489 @@
     }
   }
 
+  function buildCKC() {
+    const root = new THREE.Group();
+
+    const barrel = new THREE.Group();
+    const bTube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.55, 18), MAT.steelDark);
+    bTube.rotation.x = Math.PI / 2;
+    bTube.position.set(0, 0.05, 0.85);
+    barrel.add(bTube);
+    const bayonet = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.04, 0.58), MAT.steelBright);
+    bayonet.position.set(0, -0.02, 1.25);
+    barrel.add(bayonet);
+    addPart(root, "ckc_barrel", "Nòng súng & Lê gập", barrel, new THREE.Vector3(0, 0.25, 0.95));
+
+    const stock = new THREE.Group();
+    const fullStock = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.16, 1.85), MAT.wood);
+    fullStock.position.set(0, -0.04, -0.15);
+    stock.add(fullStock);
+    const butt = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.24, 0.55), MAT.wood);
+    butt.position.set(0, -0.09, -0.95);
+    butt.rotation.x = -0.12;
+    stock.add(butt);
+    addPart(root, "ckc_stock", "Thân gỗ & Báng súng", stock, new THREE.Vector3(0, -0.35, -0.45));
+
+    const receiver = new THREE.Group();
+    const recBox = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.14, 0.72), MAT.steelDark);
+    recBox.position.set(0, 0.05, -0.12);
+    receiver.add(recBox);
+    addPart(root, "ckc_receiver", "Hộp khóa nòng", receiver, new THREE.Vector3(0, 0, 0));
+
+    const bolt = new THREE.Group();
+    const boltBody = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.06, 0.42), MAT.steelBright);
+    boltBody.position.set(0, 0.11, -0.10);
+    bolt.add(boltBody);
+    addPart(root, "ckc_bolt", "Khóa nòng & Bệ khóa nòng", bolt, new THREE.Vector3(0.45, 0.55, -0.45));
+
+    const mag = new THREE.Group();
+    const magBox = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.18, 0.26), MAT.steelDark);
+    magBox.position.set(0, -0.14, 0.08);
+    mag.add(magBox);
+    addPart(root, "ckc_magazine", "Hộp tiếp đạn liền (10 viên)", mag, new THREE.Vector3(0, -0.85, 0.15));
+
+    return root;
+  }
+
+  function buildRPK() {
+    const root = new THREE.Group();
+
+    const barrel = new THREE.Group();
+    const bTube = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.85, 20), MAT.steelDark);
+    bTube.rotation.x = Math.PI / 2;
+    bTube.position.set(0, 0.06, 1.05);
+    barrel.add(bTube);
+    const gas = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.76, 16), MAT.steelDark);
+    gas.rotation.x = Math.PI / 2;
+    gas.position.set(0, 0.135, 0.65);
+    barrel.add(gas);
+    addPart(root, "rpk_barrel", "Nòng súng dài & Khối trích khí", barrel, new THREE.Vector3(0, 0.25, 0.95));
+
+    const bipod = new THREE.Group();
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.52, 10), MAT.steelDark);
+    legL.position.set(-0.14, -0.18, 1.65);
+    legL.rotation.z = 0.28;
+    bipod.add(legL);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.52, 10), MAT.steelDark);
+    legR.position.set(0.14, -0.18, 1.65);
+    legR.rotation.z = -0.28;
+    bipod.add(legR);
+    addPart(root, "rpk_bipod", "Chân súng hai càng", bipod, new THREE.Vector3(0, -0.65, 0.75));
+
+    const receiver = new THREE.Group();
+    const recBox = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.165, 0.78), MAT.steelDark);
+    recBox.position.set(0, 0.01, -0.15);
+    receiver.add(recBox);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.30, 0.11), MAT.bakelite);
+    grip.position.set(0, -0.20, -0.34);
+    grip.rotation.x = 0.28;
+    receiver.add(grip);
+    addPart(root, "rpk_receiver", "Hộp khóa nòng & Tay nắm", receiver, new THREE.Vector3(0, 0, 0));
+
+    const cover = new THREE.Group();
+    const coverMesh = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.06, 0.72), MAT.steelDark);
+    coverMesh.position.set(0, 0.11, -0.16);
+    cover.add(coverMesh);
+    addPart(root, "rpk_cover", "Nắp hộp khóa nòng & Thước ngắm", cover, new THREE.Vector3(0, 0.85, -0.15));
+
+    const stock = new THREE.Group();
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.24, 0.78), MAT.wood);
+    st.position.set(0, -0.06, -0.92);
+    stock.add(st);
+    addPart(root, "rpk_stock", "Báng súng lớn", stock, new THREE.Vector3(0, -0.05, -0.95));
+
+    const mag = new THREE.Group();
+    for (let i = 0; i < 7; i++) {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.11, 0.16), MAT.bakelite);
+      const t = i / 6;
+      seg.position.set(0, -0.14 - i * 0.105, 0.10 + Math.pow(t, 1.5) * 0.22);
+      seg.rotation.x = -0.12 - t * 0.48;
+      mag.add(seg);
+    }
+    addPart(root, "rpk_magazine", "Hộp tiếp đạn 40 viên (hoặc trống 75 viên)", mag, new THREE.Vector3(0, -0.95, 0.20));
+
+    return root;
+  }
+
+  function buildK57() {
+    const root = new THREE.Group();
+
+    const barrel = new THREE.Group();
+    const bTube = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 1.55, 20), MAT.steelDark);
+    bTube.rotation.x = Math.PI / 2;
+    bTube.position.set(0, 0.22, 0.65);
+    barrel.add(bTube);
+    addPart(root, "k57_barrel", "Nòng súng có cánh tản nhiệt", barrel, new THREE.Vector3(0, 0.45, 0.85));
+
+    const receiver = new THREE.Group();
+    const rec = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.92), MAT.steelDark);
+    rec.position.set(0, 0.20, -0.25);
+    receiver.add(rec);
+    const grips = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.14), MAT.wood);
+    grips.position.set(0, 0.18, -0.78);
+    receiver.add(grips);
+    addPart(root, "k57_receiver", "Hộp khóa nòng & Tay nắm sau", receiver, new THREE.Vector3(0, 0.35, -0.35));
+
+    const shield = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.68, 0.03), MAT.olive);
+    plate.position.set(0, 0.25, 0.15);
+    plate.rotation.x = -0.15;
+    shield.add(plate);
+    addPart(root, "k57_shield", "Lá chắn thép bảo vệ", shield, new THREE.Vector3(0, 0.75, 0.35));
+
+    const wheels = new THREE.Group();
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.05, 14), MAT.olive);
+    axle.rotation.z = Math.PI / 2;
+    axle.position.set(0, -0.25, 0.05);
+    wheels.add(axle);
+    const wL = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.09, 24), MAT.steelDark);
+    wL.rotation.z = Math.PI / 2;
+    wL.position.set(-0.54, -0.25, 0.05);
+    wheels.add(wL);
+    const wR = wL.clone();
+    wR.position.set(0.54, -0.25, 0.05);
+    wheels.add(wR);
+    const trail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.35), MAT.olive);
+    trail.position.set(0, -0.35, -0.65);
+    trail.rotation.x = 0.22;
+    wheels.add(trail);
+    addPart(root, "k57_carriage", "Giá súng có bánh xe & Càng súng", wheels, new THREE.Vector3(0, -0.55, 0));
+
+    const ammoBox = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.32), MAT.olive);
+    box.position.set(0.28, 0.12, -0.15);
+    ammoBox.add(box);
+    addPart(root, "k57_ammo", "Hộp dây băng đạn (250 viên)", ammoBox, new THREE.Vector3(0.75, 0.15, 0));
+
+    return root;
+  }
+
+  function buildCoi60() {
+    const root = new THREE.Group();
+
+    const tube = new THREE.Group();
+    const mainTube = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.09, 1.55, 22), MAT.olive);
+    mainTube.position.set(0, 0.15, 0.10);
+    mainTube.rotation.x = 0.55;
+    tube.add(mainTube);
+    const breech = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), MAT.steelDark);
+    breech.position.set(0, -0.52, -0.32);
+    tube.add(breech);
+    addPart(root, "coi60_tube", "Nòng súng cối 60mm & Đuôi nòng", tube, new THREE.Vector3(0, 0.75, 0.35));
+
+    const baseplate = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.62), MAT.olive);
+    plate.position.set(0, -0.62, -0.35);
+    baseplate.add(plate);
+    addPart(root, "coi60_baseplate", "Bàn đế chịu lực", baseplate, new THREE.Vector3(0, -0.55, -0.65));
+
+    const bipod = new THREE.Group();
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.98, 12), MAT.olive);
+    legL.position.set(-0.28, -0.22, 0.36);
+    legL.rotation.z = -0.28;
+    bipod.add(legL);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.98, 12), MAT.olive);
+    legR.position.set(0.28, -0.22, 0.36);
+    legR.rotation.z = 0.28;
+    bipod.add(legR);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 16), MAT.steelDark);
+    collar.position.set(0, 0.22, 0.15);
+    collar.rotation.x = 0.55;
+    bipod.add(collar);
+    addPart(root, "coi60_bipod", "Giá hai chân & Cơ cấu tầm hướng", bipod, new THREE.Vector3(0, -0.15, 0.75));
+
+    const sight = new THREE.Group();
+    const sBox = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.14), MAT.steelDark);
+    sBox.position.set(-0.18, 0.28, 0.12);
+    sight.add(sBox);
+    addPart(root, "coi60_sight", "Kính ngắm quang học MP-41", sight, new THREE.Vector3(-0.65, 0.45, 0.25));
+
+    const shell = new THREE.Group();
+    const sBody = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), MAT.olive);
+    sBody.scale.set(0.8, 1.5, 0.8);
+    sBody.position.set(0.55, 0.65, 0.55);
+    sBody.rotation.x = 0.55;
+    shell.add(sBody);
+    addPart(root, "coi60_ammo", "Đạn cối 60mm", shell, new THREE.Vector3(0.45, 0.65, 0.45));
+
+    return root;
+  }
+
+  function buildBocPha() {
+    const root = new THREE.Group();
+
+    const block = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 0.62), MAT.olive);
+    box.position.set(0, 0, 0);
+    block.add(box);
+    const wrap = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.12, 0.65), MAT.tnt);
+    wrap.position.set(0, 0, 0);
+    block.add(wrap);
+    addPart(root, "bp_charge", "Khối thuốc nổ TNT / C4 bọc ngoài", block, new THREE.Vector3(0, -0.35, 0));
+
+    const tube = new THREE.Group();
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.55, 20), MAT.steelBright);
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(0, -0.45, 0.55);
+    tube.add(pipe);
+    addPart(root, "bp_tube", "Ống bọc phá dài (Phá hàng rào kẽm gai)", tube, new THREE.Vector3(0, -0.65, 0.75));
+
+    const det = new THREE.Group();
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.35, 14), MAT.brass);
+    cap.position.set(0, 0.35, 0);
+    det.add(cap);
+    addPart(root, "bp_detonator", "Kíp nổ số 8", det, new THREE.Vector3(0, 0.65, 0));
+
+    const fuse = new THREE.Group();
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 10), MAT.bakelite);
+    cord.position.set(0.18, 0.55, 0);
+    cord.rotation.z = -0.45;
+    fuse.add(cord);
+    addPart(root, "bp_fuse", "Dây cháy chậm & Nụ xùy", fuse, new THREE.Vector3(0.55, 0.85, 0));
+
+    return root;
+  }
+
+  function buildPK127() {
+    const root = new THREE.Group();
+
+    const barrel = new THREE.Group();
+    const bTube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.95, 22), MAT.steelDark);
+    bTube.rotation.x = Math.PI / 2;
+    bTube.position.set(0, 0.45, 0.85);
+    barrel.add(bTube);
+    const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.24), MAT.steelBright);
+    muzzle.position.set(0, 0.45, 1.88);
+    barrel.add(muzzle);
+    addPart(root, "pk127_barrel", "Nòng súng 12,7mm & Loa giảm giật", barrel, new THREE.Vector3(0, 0.55, 0.95));
+
+    const receiver = new THREE.Group();
+    const rec = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 1.05), MAT.steelDark);
+    rec.position.set(0, 0.42, -0.35);
+    receiver.add(rec);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.15), MAT.wood);
+    handle.position.set(0, 0.42, -0.95);
+    receiver.add(handle);
+    addPart(root, "pk127_receiver", "Hộp khóa nòng & Tay nắm kép", receiver, new THREE.Vector3(0, 0.45, -0.45));
+
+    const sight = new THREE.Group();
+    const ringSight = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.015, 8, 24), MAT.steelBright);
+    ringSight.position.set(-0.22, 0.72, 0.05);
+    sight.add(ringSight);
+    addPart(root, "pk127_sight", "Kính ngắm phòng không vòng tròn", sight, new THREE.Vector3(-0.65, 0.75, 0));
+
+    const tripod = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.72, 16), MAT.olive);
+    post.position.set(0, 0.02, -0.15);
+    tripod.add(post);
+    const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.15, 12), MAT.olive);
+    leg1.position.set(0, -0.45, 0.42);
+    leg1.rotation.x = -0.65;
+    tripod.add(leg1);
+    const leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.15, 12), MAT.olive);
+    leg2.position.set(-0.42, -0.45, -0.48);
+    leg2.rotation.x = 0.55;
+    leg2.rotation.z = -0.45;
+    tripod.add(leg2);
+    const leg3 = leg2.clone();
+    leg3.position.set(0.42, -0.45, -0.48);
+    leg3.rotation.z = 0.45;
+    tripod.add(leg3);
+    addPart(root, "pk127_tripod", "Giá ba chân phòng không / bắn mặt đất", tripod, new THREE.Vector3(0, -0.65, 0));
+
+    const ammo = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.30, 0.38), MAT.olive);
+    box.position.set(0.32, 0.38, -0.15);
+    ammo.add(box);
+    addPart(root, "pk127_ammo", "Hộp đạn 12,7×108 mm (50 viên)", ammo, new THREE.Vector3(0.75, 0.35, 0));
+
+    return root;
+  }
+
+  function buildT54() {
+    const root = new THREE.Group();
+
+    const hull = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 2.25), MAT.olive);
+    body.position.set(0, -0.12, 0);
+    hull.add(body);
+    const frontSlope = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.48), MAT.olive);
+    frontSlope.position.set(0, -0.16, 1.15);
+    frontSlope.rotation.x = 0.45;
+    hull.add(frontSlope);
+    addPart(root, "t54_hull", "Thân xe bọc thép", hull, new THREE.Vector3(0, 0, 0));
+
+    const tracks = new THREE.Group();
+    const trackL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 2.38), MAT.steelDark);
+    trackL.position.set(-0.66, -0.26, 0);
+    tracks.add(trackL);
+    const trackR = trackL.clone();
+    trackR.position.set(0.66, -0.26, 0);
+    tracks.add(trackR);
+    addPart(root, "t54_tracks", "Hệ thống xích & Bánh chịu tải", tracks, new THREE.Vector3(0, -0.65, 0));
+
+    const turret = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 12), MAT.olive);
+    dome.scale.set(1.05, 0.56, 1.18);
+    dome.position.set(0, 0.18, 0.08);
+    turret.add(dome);
+    addPart(root, "t54_turret", "Tháp pháo đúc bán cầu", turret, new THREE.Vector3(0, 0.65, 0));
+
+    const gun = new THREE.Group();
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.065, 1.95, 20), MAT.olive);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 0.22, 1.35);
+    gun.add(barrel);
+    const evac = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.26, 18), MAT.olive);
+    evac.rotation.x = Math.PI / 2;
+    evac.position.set(0, 0.22, 2.05);
+    gun.add(evac);
+    addPart(root, "t54_gun", "Pháo chính 100mm (D-10T2S)", gun, new THREE.Vector3(0, 0.45, 1.25));
+
+    const mg = new THREE.Group();
+    const dshk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 12), MAT.steelDark);
+    dshk.rotation.x = Math.PI / 2;
+    dshk.position.set(0.24, 0.54, 0.25);
+    mg.add(dshk);
+    addPart(root, "t54_mg", "Súng máy phòng không 12,7mm trên nóc", mg, new THREE.Vector3(0.45, 0.95, 0.25));
+
+    const engine = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.14, 0.65), MAT.steelBright);
+    deck.position.set(0, 0.10, -0.78);
+    engine.add(deck);
+    addPart(root, "t54_engine", "Khoang động cơ Diesel V-55", engine, new THREE.Vector3(0, 0.45, -0.95));
+
+    return root;
+  }
+
+  function buildSu30() {
+    const root = new THREE.Group();
+
+    const fuselage = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.35, 18), MAT.steelBright);
+    body.rotation.x = Math.PI / 2;
+    body.position.set(0, 0, 0);
+    fuselage.add(body);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.68, 18), MAT.steelDark);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 0, 1.50);
+    fuselage.add(nose);
+    addPart(root, "su30_fuselage", "Thân máy bay & Mũi radar", fuselage, new THREE.Vector3(0, 0, 0));
+
+    const canopy = new THREE.Group();
+    const glass = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), MAT.brass);
+    glass.scale.set(0.85, 0.72, 2.4);
+    glass.position.set(0, 0.16, 0.72);
+    canopy.add(glass);
+    addPart(root, "su30_canopy", "Buồng lái 2 phi công", canopy, new THREE.Vector3(0, 0.68, 0.45));
+
+    const wings = new THREE.Group();
+    const wingShape = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.045, 0.85), MAT.steelBright);
+    wingShape.position.set(0, 0, -0.15);
+    wings.add(wingShape);
+    addPart(root, "su30_wings", "Cánh chính & Giá treo vũ khí", wings, new THREE.Vector3(0, 0.35, 0));
+
+    const tail = new THREE.Group();
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.52, 0.45), MAT.steelDark);
+    finL.position.set(-0.26, 0.28, -0.95);
+    tail.add(finL);
+    const finR = finL.clone();
+    finR.position.set(0.26, 0.28, -0.95);
+    tail.add(finR);
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.035, 0.42), MAT.steelBright);
+    hStab.position.set(0, 0, -1.02);
+    tail.add(hStab);
+    addPart(root, "su30_tail", "Cụm đuôi đứng kép & Cánh lái", tail, new THREE.Vector3(0, 0.65, -0.85));
+
+    const engines = new THREE.Group();
+    const engL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.85, 16), MAT.steelDark);
+    engL.rotation.x = Math.PI / 2;
+    engL.position.set(-0.18, -0.05, -0.88);
+    engines.add(engL);
+    const engR = engL.clone();
+    engR.position.set(0.18, -0.05, -0.88);
+    engines.add(engR);
+    addPart(root, "su30_engines", "2 Động cơ phản lực AL-31FP", engines, new THREE.Vector3(0, -0.45, -0.95));
+
+    return root;
+  }
+
+  function buildMin() {
+    const root = new THREE.Group();
+
+    const body = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.24, 28), MAT.olive);
+    disc.position.set(0, -0.05, 0);
+    body.add(disc);
+    addPart(root, "min_body", "Vỏ kim loại / Nhựa mìn chống tăng", body, new THREE.Vector3(0, -0.35, 0));
+
+    const charge = new THREE.Group();
+    const tntDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.16, 26), MAT.tnt);
+    tntDisc.position.set(0, -0.05, 0);
+    charge.add(tntDisc);
+    addPart(root, "min_charge", "Thuốc nổ chính (TNT 5,7 kg)", charge, new THREE.Vector3(0, 0.15, 0));
+
+    const fuze = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 22), MAT.steelDark);
+    plate.position.set(0, 0.12, 0);
+    fuze.add(plate);
+    addPart(root, "min_fuze", "Ngòi nổ đè nổ MV-5", fuze, new THREE.Vector3(0, 0.65, 0));
+
+    const claymore = new THREE.Group();
+    const cBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.28, 0.12), MAT.olive);
+    cBody.position.set(0, -0.05, 0.85);
+    claymore.add(cBody);
+    addPart(root, "min_claymore", "Mìn định hướng (MDH) kèm chân gập", claymore, new THREE.Vector3(0, 0.25, 0.85));
+
+    return root;
+  }
+
+  function buildBom() {
+    const root = new THREE.Group();
+
+    const body = new THREE.Group();
+    const mainBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 1.55, 24), MAT.olive);
+    mainBody.rotation.x = Math.PI / 2;
+    mainBody.position.set(0, 0, 0);
+    body.add(mainBody);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 14), MAT.olive);
+    nose.scale.set(1, 1, 1.35);
+    nose.position.set(0, 0, 0.78);
+    body.add(nose);
+    addPart(root, "bom_body", "Thân bom thép & Thuốc nổ", body, new THREE.Vector3(0, 0, 0));
+
+    const fuze = new THREE.Group();
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.07, 0.18, 16), MAT.steelBright);
+    tip.rotation.x = Math.PI / 2;
+    tip.position.set(0, 0, 1.20);
+    fuze.add(tip);
+    addPart(root, "bom_fuze", "Ngòi nổ đầu & Ngòi nổ đuôi", fuze, new THREE.Vector3(0, 0, 0.85));
+
+    const fins = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.28, 20, 1, true), MAT.steelDark);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, 0, -1.05);
+    fins.add(ring);
+    const finH = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.025, 0.45), MAT.steelDark);
+    finH.position.set(0, 0, -0.98);
+    fins.add(finH);
+    const finV = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.68, 0.45), MAT.steelDark);
+    finV.position.set(0, 0, -0.98);
+    fins.add(finV);
+    addPart(root, "bom_fins", "Cụm cánh đuôi ổn định", fins, new THREE.Vector3(0, 0, -0.85));
+
+    const lug = new THREE.Group();
+    const hook1 = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), MAT.steelBright);
+    hook1.position.set(0, 0.30, 0.15);
+    lug.add(hook1);
+    const hook2 = hook1.clone();
+    hook2.position.set(0, 0.30, -0.15);
+    lug.add(hook2);
+    addPart(root, "bom_lugs", "Móc treo bom lên máy bay", lug, new THREE.Vector3(0, 0.65, 0));
+
+    return root;
+  }
+
   function loadProceduralWeapon(weaponId) {
     clearCurrentWeapon();
     let root;
@@ -621,6 +1104,16 @@
       case "stv215": root = buildSTV215(); break;
       case "luudan_f1": root = buildF1(); break;
       case "b41": root = buildB41(); break;
+      case "ckc": root = buildCKC(); break;
+      case "rpk": root = buildRPK(); break;
+      case "k57": root = buildK57(); break;
+      case "coi60": root = buildCoi60(); break;
+      case "bocpha": root = buildBocPha(); break;
+      case "pk127": root = buildPK127(); break;
+      case "t54": root = buildT54(); break;
+      case "su30": root = buildSu30(); break;
+      case "min_chongtang": root = buildMin(); break;
+      case "bom_pha": root = buildBom(); break;
       case "ak47":
       default:
         root = buildAK47();
