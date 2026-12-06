@@ -433,10 +433,115 @@
     return root;
   }
 
+  function buildSTV215() {
+    const root = new THREE.Group();
+
+    // 1. Nòng súng & Loa che lửa đầu nòng
+    const barrel = new THREE.Group();
+    const bTube = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.034, 1.08, 20), MAT.steelDark);
+    bTube.rotation.x = Math.PI / 2;
+    bTube.position.set(0, 0.06, 0.72);
+    barrel.add(bTube);
+    const flash = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.14, 16), MAT.steelDark);
+    flash.rotation.x = Math.PI / 2;
+    flash.position.set(0, 0.06, 1.30);
+    barrel.add(flash);
+    const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.06), MAT.steelDark);
+    frontSight.position.set(0, 0.12, 1.15);
+    barrel.add(frontSight);
+    addPart(root, "stv_barrel", "Nòng súng & Loa che lửa", barrel, new THREE.Vector3(0, 0.22, 0.90));
+
+    // 2. Thân súng, Tay nắm & Cần chọn chế độ bắn
+    const receiver = new THREE.Group();
+    const recBox = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.165, 0.78), MAT.steelDark);
+    recBox.position.set(0, 0.01, -0.14);
+    receiver.add(recBox);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.31, 0.115), MAT.olive);
+    grip.position.set(0, -0.20, -0.33);
+    grip.rotation.x = 0.26;
+    receiver.add(grip);
+    addPart(root, "stv_receiver", "Thân súng & Tay nắm polymer", receiver, new THREE.Vector3(0, 0, 0));
+
+    // 3. Nắp hộp khóa nòng & Ray Picatinny
+    const cover = new THREE.Group();
+    const coverMesh = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.075, 0.72), MAT.steelDark);
+    coverMesh.position.set(0, 0.12, -0.15);
+    cover.add(coverMesh);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.025, 0.64), MAT.steelBright);
+    rail.position.set(0, 0.168, -0.15);
+    cover.add(rail);
+    addPart(root, "stv_cover", "Nắp hộp khóa nòng & Ray Picatinny", cover, new THREE.Vector3(0, 0.85, -0.15));
+
+    // 4. Bệ khóa nòng & Bộ phận đẩy về
+    const bolt = new THREE.Group();
+    const boltCarrier = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.46), MAT.steelBright);
+    boltCarrier.position.set(0, 0.055, -0.12);
+    bolt.add(boltCarrier);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.09, 10), MAT.steelBright);
+    handle.rotation.z = Math.PI / 2;
+    handle.position.set(-0.075, 0.065, 0.04);
+    bolt.add(handle);
+    addPart(root, "stv_bolt", "Bệ khóa nòng & Tay kéo bệ khóa nòng", bolt, new THREE.Vector3(-0.45, 0.48, -0.75));
+
+    // 5. Ốp lót tay polymer
+    const handguard = new THREE.Group();
+    const hg = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.145, 0.54), MAT.olive);
+    hg.position.set(0, 0.05, 0.52);
+    handguard.add(hg);
+    addPart(root, "stv_handguard", "Ốp lót tay polymer & Ray phụ kiện", handguard, new THREE.Vector3(0, 0.55, 0.45));
+
+    // 6. Báng gập polymer
+    const stock = new THREE.Group();
+    const stockBar = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.16, 0.72), MAT.olive);
+    stockBar.position.set(0, -0.02, -0.88);
+    stock.add(stockBar);
+    const butt = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.24, 0.05), MAT.steelDark);
+    butt.position.set(0, -0.05, -1.24);
+    stock.add(butt);
+    addPart(root, "stv_stock", "Báng gập polymer", stock, new THREE.Vector3(0, -0.05, -0.95));
+
+    // 7. Hộp tiếp đạn cong (30 viên)
+    const mag = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.11, 0.16), MAT.steelDark);
+      const t = i / 5;
+      seg.position.set(0, -0.13 - i * 0.095, 0.10 + Math.pow(t, 1.5) * 0.18);
+      seg.rotation.x = -0.12 - t * 0.45;
+      mag.add(seg);
+    }
+    addPart(root, "stv_magazine", "Hộp tiếp đạn cong (30 viên)", mag, new THREE.Vector3(0, -0.95, 0.20));
+
+    return root;
+  }
+
+  function disposeObject3D(obj) {
+    if (!obj) return;
+    obj.traverse((child) => {
+      if (child.geometry) {
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => {
+          ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap", "alphaMap"].forEach((key) => {
+            if (m[key]) {
+              m[key].dispose();
+            }
+          });
+          m.dispose();
+        });
+      }
+    });
+  }
+
   function clearCurrentWeapon() {
     if (weaponRoot) {
       scene.remove(weaponRoot);
+      disposeObject3D(weaponRoot);
       weaponRoot = null;
+    }
+    if (renderer && renderer.renderLists) {
+      renderer.renderLists.dispose();
     }
     partEntries.forEach((p) => {
       if (p.pinEl && p.pinEl.parentNode) p.pinEl.parentNode.removeChild(p.pinEl);
@@ -513,6 +618,7 @@
     let root;
     switch (weaponId) {
       case "k54": root = buildK54(); break;
+      case "stv215": root = buildSTV215(); break;
       case "luudan_f1": root = buildF1(); break;
       case "b41": root = buildB41(); break;
       case "ak47":
@@ -669,6 +775,10 @@
     },
     resetView: function () {
       resetCamera();
+    },
+    disposeAll: function () {
+      clearCurrentWeapon();
+      renderer.dispose();
     }
   };
 })();

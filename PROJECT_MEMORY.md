@@ -14,4 +14,8 @@
 - **2026-12-06:** Khởi tạo dự án độc lập v1.0.0 (`HocCuVuKhi3DBDBP`):
   - Hoàn thành toàn bộ mã nguồn Kotlin/Compose + Three.js r128 offline (`viewer.html`, `weapon_engine.js`) + dữ liệu 4 vũ khí (AK, K54, Lựu đạn F1, B41) + nhập file `.glb` ngoài + Đố vui 3D + Trắc nghiệm + OTA GitHub.
   - Kiểm thử trực quan trên máy ảo Android (`HocLieuSo_Test`): xác nhận màn hình chính, mô hình 3D AK-47, các điểm đánh số `1..8`, thanh trượt tách rời chi tiết (Exploded View) hoạt động mượt mà.
-  - Đẩy mã nguồn lên `https://github.com/truong787833/HocLieuSoBDBP` -> `https://github.com/truong787833/HocCuVuKhi3DBDBP` và tạo Release `v1.0.0`.
+  - Đẩy mã nguồn lên `https://github.com/truong787833/HocCuVuKhi3DBDBP` và tạo Release `v1.0.0`.
+- **Nâng cấp v1.1.0 (Build 2):**
+  - Bổ sung **Súng trường STV-215** (`stv215`) với 7 cụm chi tiết, thông số kỹ chiến thuật, thứ tự tháo lắp và 5 câu hỏi trắc nghiệm.
+  - Bổ sung cơ chế **Nạp mô hình `.glb` thật theo nhu cầu trực tiếp từ thư mục tải về** (`takePersistableUriPermission` + `/linked_models/` `PathHandler`, không copy đúp) và **tự động giải phóng 100% RAM/GPU (`disposeAll()` + `WebView.destroy()`)** khi thoát màn hình 3D hoặc chuyển về chế độ tách lớp.
+  - Đồng bộ phiên bản `1.1.0` (`Build 2`), phát hành OTA lên GitHub Release `v1.1.0`.

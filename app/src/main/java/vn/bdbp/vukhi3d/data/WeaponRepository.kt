@@ -1,6 +1,7 @@
 package vn.bdbp.vukhi3d.data
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import org.json.JSONArray
@@ -14,13 +15,58 @@ object WeaponRepository {
     private const val PREFS_NAME = "vukhi3d_prefs"
     private const val KEY_CUSTOM_MODELS = "custom_models_json"
     private const val KEY_OTA_URL = "ota_version_url"
+    private const val KEY_LINKED_URI_PREFIX = "linked_glb_uri_"
+    private const val KEY_LINKED_NAME_PREFIX = "linked_glb_name_"
 
     fun getBuiltInWeapons(): List<WeaponInfo> = listOf(
         ak47(),
+        stv215(),
         k54(),
         luuDanF1(),
         b41()
     )
+
+    fun linkExternalGlbUri(context: Context, weaponId: String, uri: Uri): Result<String> {
+        return try {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+            }
+            val displayName = resolveDisplayName(context, uri) ?: "model.glb"
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString("$KEY_LINKED_URI_PREFIX$weaponId", uri.toString())
+                .putString("$KEY_LINKED_NAME_PREFIX$weaponId", displayName)
+                .apply()
+            Result.success(displayName)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun getLinkedGlbUri(context: Context, weaponId: String): Uri? {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString("$KEY_LINKED_URI_PREFIX$weaponId", null) ?: return null
+        return try {
+            Uri.parse(raw)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun getLinkedGlbName(context: Context, weaponId: String): String? {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString("$KEY_LINKED_NAME_PREFIX$weaponId", null)
+    }
+
+    fun unlinkExternalGlb(context: Context, weaponId: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .remove("$KEY_LINKED_URI_PREFIX$weaponId")
+            .remove("$KEY_LINKED_NAME_PREFIX$weaponId")
+            .apply()
+    }
 
     fun getCustomModelsDir(context: Context): File {
         return File(context.filesDir, CUSTOM_MODELS_DIR).apply {
@@ -198,6 +244,79 @@ object WeaponRepository {
                 listOf("15 viên", "20 viên", "30 viên", "40 viên"),
                 2,
                 "Hộp tiếp đạn cong tiêu chuẩn của AK chứa được 30 viên."
+            )
+        )
+    )
+
+    private fun stv215() = WeaponInfo(
+        id = "stv215",
+        name = "Súng trường STV-215",
+        subtitle = "Cỡ nòng 7,62 mm (Việt Nam)",
+        category = "Vũ khí bộ binh hiện đại",
+        assetGlbPath = "https://appassets.androidplatform.net/assets/models/stv215.glb",
+        parts = listOf(
+            WeaponPart("stv_barrel", "Nòng súng & Loa che lửa", "Định hướng đầu đạn, giảm chớp sáng đầu nòng khi bắn ban đêm.", "Thông nòng và lau dầu sau khi bắn; kiểm tra đầu ruồi và loa che lửa."),
+            WeaponPart("stv_receiver", "Thân súng & Tay nắm polymer", "Liên kết các cụm chi tiết; tích hợp cần chọn chế độ bắn thuận tiện hai bên.", "Giữ sạch bụi cát trong rãnh trượt; lau khô sau khi đi mưa."),
+            WeaponPart("stv_cover", "Nắp hộp khóa nòng & Ray Picatinny", "Che chắn bệ khóa nòng và cho phép gắn kính ngắm quang học, đèn pin chiến thuật.", "Lắp khớp chốt giữ nắp hộp khóa nòng trước khi bắn."),
+            WeaponPart("stv_bolt", "Bệ khóa nòng & Tay kéo bệ khóa nòng", "Đẩy đạn, khóa nòng và hất vỏ đạn; tay kéo bố trí thuận tiện thao tác nhanh.", "Bôi dầu bảo quản mỏng lên mặt trượt; kiểm tra độ đàn hồi lò xo đẩy về."),
+            WeaponPart("stv_handguard", "Ốp lót tay polymer & Ray phụ kiện", "Cách nhiệt bảo vệ tay xạ thủ và gắn phụ kiện chiến thuật.", "Kiểm tra độ chắc chắn của ốp lót tay trên và dưới."),
+            WeaponPart("stv_stock", "Báng gập polymer", "Gập gọn khi cơ động trên xe, trực thăng hoặc tác chiến trong không gian hẹp.", "Kiểm tra chốt khóa khớp gập báng luôn chắc chắn."),
+            WeaponPart("stv_magazine", "Hộp tiếp đạn cong (30 viên)", "Chứa 30 viên đạn 7,62×39 mm, dùng chung chuẩn đạn với AK.", "Giữ sạch miệng hộp tiếp đạn; không nén lò xo quá lâu.")
+        ),
+        specs = listOf(
+            WeaponSpec("Cỡ nòng", "7,62 mm (đạn 7,62×39 mm)"),
+            WeaponSpec("Chiều dài nòng súng", "215 mm (rất gọn cho cơ động)"),
+            WeaponSpec("Trọng lượng (không đạn)", "3,7 kg"),
+            WeaponSpec("Tầm bắn hiệu quả", "300 – 400 m"),
+            WeaponSpec("Sơ tốc đầu đạn", "645 m/s"),
+            WeaponSpec("Tốc độ bắn lý thuyết", "700 phát/phút"),
+            WeaponSpec("Sức chứa hộp tiếp đạn", "30 viên")
+        ),
+        disassemblySteps = listOf(
+            "1. Tháo hộp tiếp đạn, kéo bệ khóa nòng kiểm tra buồng đạn.",
+            "2. Ấn chốt giữ và mở nắp hộp khóa nòng.",
+            "3. Tháo bộ phận đẩy về.",
+            "4. Tháo bệ khóa nòng và khóa nòng.",
+            "5. Tháo ống dẫn thoi và ốp lót tay."
+        ),
+        assemblySteps = listOf(
+            "Thực hiện theo trình tự ngược lại từ bước 5 về bước 1.",
+            "Kiểm tra hoạt động bệ khóa nòng, bóp cò kiểm tra và gạt về khóa an toàn."
+        ),
+        safetyNotes = listOf(
+            "Luôn tháo hộp tiếp đạn và kiểm tra buồng đạn trước khi tháo lắp hoặc bảo quản.",
+            "Không để bụi bẩn lọt vào ray Picatinny và cơ cấu chốt gập báng."
+        ),
+        quizQuestions = listOf(
+            QuizQuestion(
+                "Con số 215 trong tên gọi súng trường STV-215 thể hiện thông số nào?",
+                listOf("Trọng lượng 2,15 kg", "Chiều dài nòng súng 215 mm", "Tầm bắn 215 m", "Sức chứa 215 viên"),
+                1,
+                "STV-215 là phiên bản carbine nòng ngắn với chiều dài nòng 215 mm."
+            ),
+            QuizQuestion(
+                "Súng trường STV-215 sử dụng cỡ đạn nào?",
+                listOf("5,56×45 mm", "7,62×39 mm", "7,62×54 mm", "9×19 mm"),
+                1,
+                "STV-215 sử dụng đạn 7,62×39 mm đồng bộ với trang bị AK hiện có."
+            ),
+            QuizQuestion(
+                "Ưu điểm nổi bật của báng súng STV-215 là gì?",
+                listOf("Báng gỗ cố định", "Báng gập polymer gọn nhẹ", "Không có báng", "Báng sắt chữ U"),
+                1,
+                "STV-215 trang bị báng gập polymer rất thuận tiện khi cơ động hoặc tác chiến trong không gian hẹp."
+            ),
+            QuizQuestion(
+                "Ray Picatinny trên nắp hộp khóa nòng STV-215 dùng để làm gì?",
+                listOf("Gắn lê", "Gắn kính ngắm quang học / phụ kiện", "Chứa thông nòng", "Làm mát nòng"),
+                1,
+                "Ray Picatinny chuẩn cho phép lắp nhanh các loại kính ngắm điểm đỏ hoặc kính ngắm đêm."
+            ),
+            QuizQuestion(
+                "Hộp tiếp đạn tiêu chuẩn của STV-215 chứa được bao nhiêu viên?",
+                listOf("15 viên", "20 viên", "30 viên", "45 viên"),
+                2,
+                "Hộp tiếp đạn tiêu chuẩn của STV-215 chứa 30 viên."
             )
         )
     )

@@ -1,6 +1,7 @@
 package vn.bdbp.vukhi3d.ui.screens
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
@@ -11,6 +12,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,6 +22,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.GridOn
@@ -62,6 +67,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -170,7 +176,30 @@ private fun Weapon3DTab(
         null
     }
 
-    val assetLoader = remember(context) {
+    // Nạp .glb thật theo nhu cầu trực tiếp từ thư mục tải về (không copy đúp)
+    var linkedGlbName by remember(weapon.id) {
+        mutableStateOf(WeaponRepository.getLinkedGlbName(context, weapon.id))
+    }
+    var useRealGlbMode by remember(weapon.id) { mutableStateOf(weapon.isCustomModel) }
+
+    val glbLinkerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            WeaponRepository.linkExternalGlbUri(context, weapon.id, uri).onSuccess { name ->
+                linkedGlbName = name
+                useRealGlbMode = true
+                explodePercent = 0f
+                val url = "https://appassets.androidplatform.net/linked_models/${weapon.id}.glb?t=${System.currentTimeMillis()}"
+                webViewRef?.evaluateJavascript(
+                    "window.WeaponEngine && window.WeaponEngine.loadWeapon('${weapon.id}', '$url');",
+                    null
+                )
+            }
+        }
+    }
+
+    val assetLoader = remember(context, weapon.id) {
         WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
             .addPathHandler(
@@ -180,7 +209,36 @@ private fun Weapon3DTab(
                     WeaponRepository.getCustomModelsDir(context)
                 )
             )
+            .addPathHandler("/linked_models/") { path ->
+                val uri = WeaponRepository.getLinkedGlbUri(context, weapon.id)
+                if (uri != null && path.endsWith(".glb", ignoreCase = true)) {
+                    try {
+                        val stream = context.contentResolver.openInputStream(uri)
+                        if (stream != null) {
+                            WebResourceResponse("model/gltf-binary", null, stream)
+                        } else {
+                            null
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
+                    null
+                }
+            }
             .build()
+    }
+
+    // Tự động giải phóng 100% RAM/VRAM của mô hình 3D khi thoát màn hình
+    DisposableEffect(weapon.id) {
+        onDispose {
+            webViewRef?.let { wv ->
+                wv.evaluateJavascript("window.WeaponEngine && window.WeaponEngine.disposeAll();", null)
+                wv.loadUrl("about:blank")
+                wv.destroy()
+            }
+            webViewRef = null
+        }
     }
 
     Column(
@@ -454,7 +512,9 @@ private fun Weapon3DTab(
                     )
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
@@ -469,12 +529,58 @@ private fun Weapon3DTab(
                                     null
                                 )
                             },
-                            contentPadding = PaddingValues(horizontal = 10.dp),
-                            modifier = Modifier.weight(1f)
+                            contentPadding = PaddingValues(horizontal = 10.dp)
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Đặt lại", maxLines = 1)
+                        }
+
+                        if (!weapon.isCustomModel) {
+                            FilterChip(
+                                selected = useRealGlbMode,
+                                onClick = {
+                                    if (!useRealGlbMode) {
+                                        val linked = WeaponRepository.getLinkedGlbUri(context, weapon.id)
+                                        if (linked != null) {
+                                            useRealGlbMode = true
+                                            explodePercent = 0f
+                                            val url = "https://appassets.androidplatform.net/linked_models/${weapon.id}.glb?t=${System.currentTimeMillis()}"
+                                            webViewRef?.evaluateJavascript(
+                                                "window.WeaponEngine && window.WeaponEngine.loadWeapon('${weapon.id}', '$url');",
+                                                null
+                                            )
+                                        } else {
+                                            glbLinkerLauncher.launch(arrayOf("*/*"))
+                                        }
+                                    } else {
+                                        useRealGlbMode = false
+                                        explodePercent = 0f
+                                        webViewRef?.evaluateJavascript(
+                                            "window.WeaponEngine && window.WeaponEngine.loadWeapon('${weapon.id}', '');",
+                                            null
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.ViewInAr, contentDescription = null, modifier = Modifier.size(16.dp))
+                                },
+                                label = {
+                                    Text(if (useRealGlbMode) "Đang xem .glb thật" else "Nạp .glb thật")
+                                }
+                            )
+
+                            if (linkedGlbName != null) {
+                                IconButton(
+                                    onClick = { glbLinkerLauncher.launch(arrayOf("*/*")) },
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.FolderOpen,
+                                        contentDescription = "Chọn file .glb khác"
+                                    )
+                                }
+                            }
                         }
 
                         FilterChip(

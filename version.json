@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "buildNumber": 1,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.0.0/HocCuVuKhi3DBDBP-v1.0.0.apk",
-  "releaseNotes": "Phiên bản đầu tiên: Mô hình 3D 360 độ cho Súng tiểu liên AK, Súng ngắn K54, Lựu đạn F1, Súng B41; tách rời chi tiết; chạm bộ phận xem chú thích; kiểm tra 3D & trắc nghiệm; nhập file .glb ngoài và cập nhật OTA."
+  "version": "1.1.0",
+  "buildNumber": 2,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.1.0/HocCuVuKhi3DBDBP-v1.1.0.apk",
+  "releaseNotes": "Bổ sung Súng trường STV-215, tính năng nạp mô hình .glb thật trực tiếp từ thư mục tải về (không copy đúp) và tự giải phóng 100% RAM/GPU khi thoát màn hình 3D."
 }
