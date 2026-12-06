@@ -190,7 +190,7 @@ object WeaponRepository {
         ),
         specs = listOf(
             WeaponSpec("Cỡ nòng", "7,62 mm (đạn 7,62×39 mm)"),
-            WeaponSpec("Trọng lượng (không đạn)", "3,8 kg (có đạn: 4,3 kg)"),
+            WeaponSpec("Trọng lượng", "3,8 kg (không đạn) • 4,3 kg (có đạn)"),
             WeaponSpec("Tầm bắn ghi trên thước ngắm", "800 m (AKM: 1.000 m)"),
             WeaponSpec("Tầm bắn hiệu quả", "400 m (bắn tập trung: 800 m)"),
             WeaponSpec("Sơ tốc đầu đạn", "710 m/s"),
@@ -199,20 +199,22 @@ object WeaponRepository {
             WeaponSpec("Sức chứa hộp tiếp đạn", "30 viên")
         ),
         disassemblySteps = listOf(
-            "1. Tháo hộp tiếp đạn và kiểm tra buồng đạn (khám súng an toàn).",
-            "2. Tháo ống phụ tùng trong báng súng (nếu có) và thông nòng.",
-            "3. Tháo nắp hộp khóa nòng.",
-            "4. Tháo bộ phận đẩy về.",
-            "5. Tháo bệ khóa nòng và khóa nòng.",
-            "6. Tháo ống dẫn thoi và ốp lót tay trên."
+            "1. Tháo hộp tiếp đạn và kiểm tra súng (khám súng).",
+            "2. Tháo ống phụ tùng.",
+            "3. Tháo thông nòng.",
+            "4. Tháo nắp hộp khóa nòng.",
+            "5. Tháo bộ phận đẩy về.",
+            "6. Tháo bệ khóa nòng và khóa nòng (tách khóa nòng khỏi bệ khóa nòng).",
+            "7. Tháo ống dẫn thoi và ốp lót tay trên."
         ),
         assemblySteps = listOf(
-            "Thực hiện theo trình tự ngược lại từ bước 6 về bước 1.",
-            "Sau khi lắp xong: kéo bệ khóa nòng về sau rồi thả nhẹ, bóp cò kiểm tra hoạt động, gạt cần định cách bắn về vị trí khóa an toàn rồi mới lắp hộp tiếp đạn."
+            "Thực hiện ngược lại từ bước 7 về bước 4 (lắp xong nắp hộp khóa nòng).",
+            "Kiểm tra chuyển động: kéo bệ khóa nòng về sau hết cỡ rồi buông tay (thả tự do), bóp cò kiểm tra, gạt cần định cách bắn về vị trí khóa an toàn.",
+            "Lắp thông nòng, ống phụ tùng và cuối cùng là hộp tiếp đạn."
         ),
         safetyNotes = listOf(
             "Tuyệt đối không hướng nòng súng về phía người hoặc vật dễ cháy nổ.",
-            "Luôn tháo hộp tiếp đạn và kéo bệ khóa nòng kiểm tra buồng đạn trước khi tháo lắp."
+            "Luôn tháo hộp tiếp đạn và kéo bệ khóa nòng kiểm tra buồng đạn (khám súng) trước khi tháo lắp."
         ),
         quizQuestions = listOf(
             QuizQuestion(
@@ -222,28 +224,38 @@ object WeaponRepository {
                 "Tầm bắn hiệu quả của súng tiểu liên AK là 400 m; tầm bắn tập trung đạt 800 m."
             ),
             QuizQuestion(
-                "Bước đầu tiên bắt buộc khi tháo thông thường súng tiểu liên AK là gì?",
-                listOf("Tháo nắp hộp khóa nòng", "Tháo ống dẫn thoi", "Tháo hộp tiếp đạn và kiểm tra buồng đạn", "Tháo bộ phận đẩy về"),
-                2,
-                "Luôn phải tháo hộp tiếp đạn và khám súng kiểm tra buồng đạn để đảm bảo an toàn tuyệt đối."
+                "Thứ tự tháo thông thường súng tiểu liên AK gồm bao nhiêu bước và bước 1 là gì?",
+                listOf(
+                    "5 bước — Tháo nắp hộp khóa nòng",
+                    "7 bước — Tháo hộp tiếp đạn và kiểm tra súng (khám súng)",
+                    "6 bước — Tháo thông nòng",
+                    "7 bước — Tháo ống phụ tùng"
+                ),
+                1,
+                "Tháo thông thường súng tiểu liên AK gồm 7 bước; bước 1 bắt buộc là tháo hộp tiếp đạn và kiểm tra súng (khám súng)."
             ),
             QuizQuestion(
                 "Súng tiểu liên AK sử dụng loại đạn cỡ nào?",
                 listOf("5,56×45 mm", "7,62×39 mm", "7,62×25 mm", "9×19 mm"),
                 1,
-                "AK sử dụng đạn cỡ 7,62×39 mm (kiểu 1943)."
+                "AK sử dụng đạn cỡ 7,62×39 mm."
             ),
             QuizQuestion(
-                "Sơ tốc đầu đạn của súng tiểu liên AK là bao nhiêu?",
-                listOf("420 m/s", "710 m/s", "850 m/s", "950 m/s"),
+                "Sơ tốc đầu đạn và tốc độ bắn lý thuyết của súng tiểu liên AK là bao nhiêu?",
+                listOf("420 m/s • 300 phát/phút", "710 m/s • 600 phát/phút", "645 m/s • 700 phát/phút", "850 m/s • 650 phát/phút"),
                 1,
-                "Sơ tốc đầu đạn của AK đạt 710 m/s."
+                "Sơ tốc đầu đạn của AK đạt 710 m/s và tốc độ bắn lý thuyết 600 phát/phút."
             ),
             QuizQuestion(
-                "Hộp tiếp đạn tiêu chuẩn của súng tiểu liên AK chứa được tối đa bao nhiêu viên?",
-                listOf("15 viên", "20 viên", "30 viên", "40 viên"),
-                2,
-                "Hộp tiếp đạn cong tiêu chuẩn của AK chứa được 30 viên."
+                "Sau khi lắp xong nắp hộp khóa nòng AK, trình tự kiểm tra chuyển động đúng là gì?",
+                listOf(
+                    "Lắp hộp tiếp đạn trước rồi mới kéo bệ khóa nòng",
+                    "Kéo bệ khóa nòng về sau hết cỡ rồi buông tay, bóp cò kiểm tra, gạt cần định cách bắn về khóa an toàn rồi mới lắp thông nòng, ống phụ tùng và hộp tiếp đạn",
+                    "Bóp cò trước khi lắp bệ khóa nòng",
+                    "Không cần kiểm tra chuyển động"
+                ),
+                1,
+                "Phải kiểm tra chuyển động và đưa cần định cách bắn về khóa an toàn trước khi lắp thông nòng, ống phụ tùng và hộp tiếp đạn."
             )
         )
     )
@@ -265,52 +277,57 @@ object WeaponRepository {
         ),
         specs = listOf(
             WeaponSpec("Cỡ nòng", "7,62 mm (đạn 7,62×39 mm)"),
-            WeaponSpec("Chiều dài nòng súng", "215 mm (rất gọn cho cơ động)"),
+            WeaponSpec("Chiều dài nòng súng", "215 mm (nhỏ gọn, cơ động)"),
             WeaponSpec("Trọng lượng (không đạn)", "3,7 kg"),
-            WeaponSpec("Tầm bắn hiệu quả", "300 – 400 m"),
+            WeaponSpec("Tầm bắn hiệu quả", "250 m"),
             WeaponSpec("Sơ tốc đầu đạn", "645 m/s"),
             WeaponSpec("Tốc độ bắn lý thuyết", "700 phát/phút"),
             WeaponSpec("Sức chứa hộp tiếp đạn", "30 viên")
         ),
         disassemblySteps = listOf(
-            "1. Tháo hộp tiếp đạn, kéo bệ khóa nòng kiểm tra buồng đạn.",
-            "2. Ấn chốt giữ và mở nắp hộp khóa nòng.",
+            "1. Tháo hộp tiếp đạn, gạt cần định cách bắn về vị trí bắn, kéo bệ khóa nòng kiểm tra buồng đạn.",
+            "2. Ấn chốt giữ ở đuôi hộp khóa nòng và tháo nắp hộp khóa nòng.",
             "3. Tháo bộ phận đẩy về.",
-            "4. Tháo bệ khóa nòng và khóa nòng.",
-            "5. Tháo ống dẫn thoi và ốp lót tay."
+            "4. Tháo bệ khóa nòng và khóa nòng (tách khóa nòng khỏi bệ khóa nòng).",
+            "5. Tháo ống dẫn thoi và ốp lót tay trên."
         ),
         assemblySteps = listOf(
-            "Thực hiện theo trình tự ngược lại từ bước 5 về bước 1.",
-            "Kiểm tra hoạt động bệ khóa nòng, bóp cò kiểm tra và gạt về khóa an toàn."
+            "Thực hiện ngược lại từ bước 5 về bước 2 (lắp xong nắp hộp khóa nòng).",
+            "Kéo bệ khóa nòng về sau hết cỡ rồi buông tay, bóp cò kiểm tra hoạt động, gạt cần định cách bắn về vị trí khóa an toàn.",
+            "Lắp hộp tiếp đạn vào súng."
         ),
         safetyNotes = listOf(
-            "Luôn tháo hộp tiếp đạn và kiểm tra buồng đạn trước khi tháo lắp hoặc bảo quản.",
-            "Không để bụi bẩn lọt vào ray Picatinny và cơ cấu chốt gập báng."
+            "Luôn tháo hộp tiếp đạn và kiểm tra buồng đạn không có đạn trước khi tháo lắp hoặc bảo quản."
         ),
         quizQuestions = listOf(
             QuizQuestion(
                 "Con số 215 trong tên gọi súng trường STV-215 thể hiện thông số nào?",
                 listOf("Trọng lượng 2,15 kg", "Chiều dài nòng súng 215 mm", "Tầm bắn 215 m", "Sức chứa 215 viên"),
                 1,
-                "STV-215 là phiên bản carbine nòng ngắn với chiều dài nòng 215 mm."
+                "STV-215 có chiều dài nòng súng 215 mm, nhỏ gọn và cơ động."
             ),
             QuizQuestion(
-                "Súng trường STV-215 sử dụng cỡ đạn nào?",
-                listOf("5,56×45 mm", "7,62×39 mm", "7,62×54 mm", "9×19 mm"),
+                "Tầm bắn hiệu quả của súng trường STV-215 là bao nhiêu mét?",
+                listOf("150 m", "250 m", "400 m", "500 m"),
                 1,
-                "STV-215 sử dụng đạn 7,62×39 mm đồng bộ với trang bị AK hiện có."
+                "Tầm bắn hiệu quả của súng trường STV-215 là 250 m."
             ),
             QuizQuestion(
-                "Ưu điểm nổi bật của báng súng STV-215 là gì?",
-                listOf("Báng gỗ cố định", "Báng gập polymer gọn nhẹ", "Không có báng", "Báng sắt chữ U"),
-                1,
-                "STV-215 trang bị báng gập polymer rất thuận tiện khi cơ động hoặc tác chiến trong không gian hẹp."
+                "Súng trường STV-215 sử dụng cỡ đạn và có tốc độ bắn lý thuyết bao nhiêu?",
+                listOf("7,62×39 mm • 700 phát/phút", "5,56×45 mm • 600 phát/phút", "7,62×25 mm • 400 phát/phút", "7,62×39 mm • 500 phát/phút"),
+                0,
+                "STV-215 dùng đạn 7,62×39 mm, sơ tốc đầu đạn 645 m/s, tốc độ bắn lý thuyết 700 phát/phút."
             ),
             QuizQuestion(
-                "Ray Picatinny trên nắp hộp khóa nòng STV-215 dùng để làm gì?",
-                listOf("Gắn lê", "Gắn kính ngắm quang học / phụ kiện", "Chứa thông nòng", "Làm mát nòng"),
+                "Ở bước 2 tháo thông thường STV-215, làm thế nào để tháo nắp hộp khóa nòng?",
+                listOf(
+                    "Rút chốt ngang thân súng",
+                    "Ấn chốt giữ ở đuôi hộp khóa nòng và tháo nắp hộp khóa nòng",
+                    "Vặn loa che lửa đầu nòng",
+                    "Tháo báng súng trước"
+                ),
                 1,
-                "Ray Picatinny chuẩn cho phép lắp nhanh các loại kính ngắm điểm đỏ hoặc kính ngắm đêm."
+                "Bước 2 là ấn chốt giữ ở đuôi hộp khóa nòng để tháo nắp hộp khóa nòng."
             ),
             QuizQuestion(
                 "Hộp tiếp đạn tiêu chuẩn của STV-215 chứa được bao nhiêu viên?",
@@ -337,7 +354,7 @@ object WeaponRepository {
         ),
         specs = listOf(
             WeaponSpec("Cỡ nòng", "7,62 mm (đạn 7,62×25 mm)"),
-            WeaponSpec("Trọng lượng (không đạn)", "0,85 kg (có đạn: 0,94 kg)"),
+            WeaponSpec("Trọng lượng", "0,85 kg (không đạn) • 0,94 kg (có đạn)"),
             WeaponSpec("Tầm bắn hiệu quả", "50 m"),
             WeaponSpec("Tầm bắn sát thương tối đa", "350 m"),
             WeaponSpec("Sơ tốc đầu đạn", "420 m/s"),
@@ -345,26 +362,25 @@ object WeaponRepository {
             WeaponSpec("Sức chứa hộp tiếp đạn", "8 viên")
         ),
         disassemblySteps = listOf(
-            "1. Bấm lẫy tháo hộp tiếp đạn, kéo thanh trượt kiểm tra buồng đạn.",
-            "2. Rút chốt giữ bệ khóa nòng ở bên phải thân súng.",
-            "3. Đẩy khối khóa nòng trượt về phía trước tháo khỏi thân súng.",
-            "4. Tháo ống dẫn hướng, lò xo đẩy về và nòng súng ra khỏi thanh trượt.",
-            "5. Tháo cụm máy cò khỏi thân súng."
+            "1. Bấm nút giữ tháo hộp tiếp đạn, kéo khóa nòng về sau kiểm tra buồng đạn.",
+            "2. Đẩy lẫy kẹp hãm ở bên phải thân súng về sau, rút chốt giữ khóa nòng ra ở bên trái thân súng.",
+            "3. Đẩy khóa nòng cùng nòng súng trượt về phía trước tách khỏi thân súng.",
+            "4. Tháo bộ phận đẩy về (lò xo, cần đẩy về), xoay bạc nòng 180° tháo ra rồi rút nòng súng về phía trước.",
+            "5. Nhấc cụm máy cò ra khỏi thân súng."
         ),
         assemblySteps = listOf(
-            "Lắp ngược lại từ bước 5 về bước 1.",
-            "Kiểm tra hoạt động lên đạn, nấc an toàn của búa đập rồi mới lắp hộp tiếp đạn."
+            "Thực hiện ngược lại từ bước 5 về bước 2 (lắp xong chốt giữ khóa nòng và gạt lại lẫy kẹp hãm).",
+            "Kéo khóa nòng kiểm tra hoạt động lên đạn, kiểm tra nấc an toàn của búa đập rồi mới lắp hộp tiếp đạn."
         ),
         safetyNotes = listOf(
-            "Súng ngắn K54 không có cần khóa an toàn riêng mà dùng nấc an toàn trên búa đập.",
-            "Luôn giữ ngón trỏ ngoài vành cò khi chưa có lệnh bắn."
+            "Súng ngắn K54 không có cần khóa an toàn riêng mà khóa an toàn bằng nấc an toàn (nấc thứ nhất) của búa đập."
         ),
         quizQuestions = listOf(
             QuizQuestion(
                 "Tầm bắn hiệu quả của súng ngắn K54 là bao nhiêu mét?",
                 listOf("25 m", "50 m", "100 m", "150 m"),
                 1,
-                "K54 là súng ngắn chiến đấu tầm gần, tầm bắn hiệu quả 50 m."
+                "K54 có tầm bắn hiệu quả 50 m và tầm bắn sát thương tối đa 350 m."
             ),
             QuizQuestion(
                 "Hộp tiếp đạn súng ngắn K54 chứa được bao nhiêu viên?",
@@ -373,22 +389,27 @@ object WeaponRepository {
                 "Hộp tiếp đạn của K54 chứa được 8 viên đạn 7,62×25 mm."
             ),
             QuizQuestion(
-                "Trọng lượng súng ngắn K54 khi chưa có đạn là khoảng bao nhiêu?",
-                listOf("0,55 kg", "0,85 kg", "1,25 kg", "1,60 kg"),
+                "Trọng lượng súng ngắn K54 khi không đạn và khi có đạn là bao nhiêu?",
+                listOf("0,55 kg / 0,70 kg", "0,85 kg / 0,94 kg", "1,10 kg / 1,25 kg", "1,40 kg / 1,60 kg"),
                 1,
-                "K54 nặng khoảng 0,85 kg khi chưa lắp đạn."
+                "K54 nặng 0,85 kg khi không đạn và 0,94 kg khi có đạn."
             ),
             QuizQuestion(
-                "Sơ tốc đầu đạn của súng ngắn K54 đạt mức nào?",
-                listOf("280 m/s", "420 m/s", "610 m/s", "710 m/s"),
-                1,
-                "Sơ tốc đầu đạn K54 là 420 m/s."
+                "Ở bước 4 tháo thông thường K54, để tháo được bạc nòng cần xoay bao nhiêu độ?",
+                listOf("45°", "90°", "180°", "360°"),
+                2,
+                "Tháo bộ phận đẩy về, xoay bạc nòng 180° tháo ra rồi rút nòng súng về phía trước."
             ),
             QuizQuestion(
-                "Khi mang đeo K54 có đạn, để đảm bảo an toàn cần đặt búa đập ở vị trí nào?",
-                listOf("Nấc giương hoàn toàn", "Nấc an toàn (nấc nửa)", "Tháo rời thanh trượt", "Giữ tay trên cò"),
+                "Súng ngắn K54 khóa an toàn bằng cơ cấu nào?",
+                listOf(
+                    "Cần khóa an toàn bên hông trái",
+                    "Nấc an toàn (nấc thứ nhất) của búa đập",
+                    "Chốt khóa trên vành cò",
+                    "Nút bấm trên tay nắm"
+                ),
                 1,
-                "Cần đưa búa đập về nấc an toàn để khóa thanh trượt và cò súng."
+                "K54 không có cần khóa an toàn riêng mà khóa an toàn bằng nấc an toàn (nấc thứ nhất) của búa đập."
             )
         )
     )
@@ -417,15 +438,15 @@ object WeaponRepository {
         disassemblySteps = listOf(
             "LƯU Ý: Chỉ thực hành trên lựu đạn huấn luyện (không thuốc nổ).",
             "1. Vặn ngòi nổ UZRGM ngược chiều kim đồng hồ để tách khỏi thân lựu đạn.",
-            "2. Quan sát cấu tạo vỏ gang khía múi, hạt lửa, dây cháy chậm và kíp nổ."
+            "2. Quan sát cấu tạo vỏ gang khía múi và bộ phận gây nổ (quan sát hạt lửa, dây cháy chậm, kíp nổ trên mô hình cắt bổ)."
         ),
         assemblySteps = listOf(
             "Vặn chặt ngòi nổ vào cổ thân lựu đạn theo chiều kim đồng hồ.",
-            "Kiểm tra chốt an toàn và cần bẩy ôm sát thân."
+            "Kiểm tra chốt an toàn đã bẻ cong hai đầu và cần bẩy ôm sát thân lựu đạn."
         ),
         safetyNotes = listOf(
             "Bán kính mảnh văng của F1 rất xa (tới 200 m), khi ném lựu đạn thật BẮT BUỘC phải ẩn nấp sau công sự hoặc vật che đỡ.",
-            "Không bao giờ tháo rời hoặc tác động lực vào kíp nổ thật."
+            "Tuyệt đối không tháo rời, gõ hoặc tác động lực vào kíp nổ thật."
         ),
         quizQuestions = listOf(
             QuizQuestion(
@@ -476,40 +497,40 @@ object WeaponRepository {
             WeaponPart("b41_booster", "Ống liều phóng & Cánh ổn định", "Đẩy quả đạn bay ra khỏi nòng và giữ ổn định đường bay bằng 4 cánh đuôi.", "Kiểm tra độ kín của ống liều phóng, tránh ẩm mốc.")
         ),
         specs = listOf(
-            WeaponSpec("Cỡ nòng ống phóng", "40 mm (đầu đạn PG-7: 85 mm)"),
+            WeaponSpec("Cỡ nòng ống phóng", "40 mm (đầu đạn PG-7V: 85 mm)"),
             WeaponSpec("Trọng lượng súng (có kính ngắm)", "6,3 kg"),
-            WeaponSpec("Tầm bắn hiệu quả (mục tiêu di động)", "330 m (tầm bắn thẳng: 330 m)"),
+            WeaponSpec("Tầm bắn thẳng (mục tiêu cao 2 m)", "330 m"),
+            WeaponSpec("Tầm bắn hiệu quả (mục tiêu di động)", "300 m"),
             WeaponSpec("Tầm bắn tối đa trên kính ngắm", "500 m"),
-            WeaponSpec("Sức xuyên giáp thép đồng nhất", "260 – 300 mm (đạn PG-7V)"),
+            WeaponSpec("Sức xuyên giáp thép đồng nhất", "260 mm (đạn PG-7V)"),
             WeaponSpec("Tốc độ bắn chiến đấu", "4 – 6 phát/phút"),
-            WeaponSpec("Vùng nguy hiểm phía sau loa phụt", "Tối thiểu 30 m (góc 45°)")
+            WeaponSpec("Vùng nguy hiểm phía sau loa phụt", "Tối thiểu 30 m (góc quạt 90°, tức 45° sang mỗi bên)")
         ),
         disassemblySteps = listOf(
-            "1. Kiểm tra ống phóng trống đạn, tháo kính ngắm quang học PGO-7.",
-            "2. Tháo ốp gỗ cách nhiệt và đai giữ.",
-            "3. Tháo bộ phận cò súng và kim hỏa.",
-            "4. Tháo vòng bảo vệ miệng ống phóng và kiểm tra loa phụt."
+            "1. Kiểm tra ống phóng trống đạn, tháo bao che miệng nòng và loa phụt (nếu có).",
+            "2. Tháo kính ngắm quang học PGO-7.",
+            "3. Tháo bộ phận cò (ấn, rút chốt giữ và tách cụm tay cầm cò khỏi ống phóng).",
+            "4. Tháo bộ phận kim hỏa (dùng chìa vặn tháo đai ốc hãm, lấy kim hỏa, lò xo và vòng đệm). (Ốp gỗ cách nhiệt chỉ tháo khi bảo dưỡng sâu)."
         ),
         assemblySteps = listOf(
             "Lắp ngược lại từ bước 4 về bước 1.",
-            "Kiểm tra độ rơ khớp kính ngắm và hoạt động của khóa an toàn."
+            "Kiểm tra hoạt động của búa đập, cò súng, khóa an toàn và độ chắc chắn của khớp lắp kính ngắm."
         ),
         safetyNotes = listOf(
-            "Phía sau loa phụt có luồng khí phản lực cực mạnh: tuyệt đối không có người, vật cản hoặc tường kín trong phạm vi 30 m phía sau.",
-            "Không tháo nắp bảo vệ đầu đạn khi chưa nạp đạn sẵn sàng bắn."
+            "Tuyệt đối không để người, vật cản hoặc chất dễ cháy trong vùng nguy hiểm phía sau loa phụt (sâu tối thiểu 30 m, góc quạt 90°)."
         ),
         quizQuestions = listOf(
             QuizQuestion(
-                "Cỡ nòng ống phóng của súng chống tăng B41 là bao nhiêu?",
-                listOf("30 mm", "40 mm", "73 mm", "85 mm"),
+                "Cỡ nòng ống phóng và cỡ đầu đạn PG-7V của súng chống tăng B41 là bao nhiêu?",
+                listOf("30 mm / 73 mm", "40 mm / 85 mm", "40 mm / 73 mm", "85 mm / 100 mm"),
                 1,
-                "Ống phóng B41 (RPG-7) có cỡ nòng 40 mm."
+                "Ống phóng B41 (RPG-7) có cỡ nòng 40 mm, đầu đạn PG-7V cỡ 85 mm."
             ),
             QuizQuestion(
-                "Vùng nguy hiểm tối thiểu phía sau loa phụt của B41 khi bắn là bao nhiêu mét?",
-                listOf("5 m", "10 m", "30 m", "80 m"),
-                2,
-                "Luồng khí phản lực phía sau loa phụt rất mạnh, vùng nguy hiểm tối thiểu là 30 m."
+                "Vùng nguy hiểm phía sau loa phụt của B41 khi bắn có phạm vi tối thiểu bao nhiêu?",
+                listOf("Sâu 10 m, góc quạt 45°", "Sâu 30 m, góc quạt 90° (45° sang mỗi bên)", "Sâu 15 m, góc quạt 60°", "Sâu 50 m, góc quạt 180°"),
+                1,
+                "Vùng nguy hiểm phía sau loa phụt sâu tối thiểu 30 m, góc quạt 90° (tức 45° sang mỗi bên)."
             ),
             QuizQuestion(
                 "Kính ngắm quang học tiêu chuẩn đi kèm súng B41 có ký hiệu là gì?",
@@ -518,16 +539,16 @@ object WeaponRepository {
                 "Súng B41 sử dụng kính ngắm quang học PGO-7."
             ),
             QuizQuestion(
-                "Tầm bắn thẳng / tầm bắn hiệu quả của súng B41 với đạn PG-7 là bao nhiêu?",
-                listOf("150 m", "330 m", "600 m", "800 m"),
+                "Tầm bắn thẳng (mục tiêu cao 2 m) và tầm bắn hiệu quả (mục tiêu di động) của B41 lần lượt là?",
+                listOf("300 m và 250 m", "330 m và 300 m", "500 m và 330 m", "400 m và 300 m"),
                 1,
-                "Tầm bắn thẳng của B41 đạt 330 m, kính ngắm chia vạch tới 500 m."
+                "Tầm bắn thẳng (mục tiêu cao 2 m) là 330 m; tầm bắn hiệu quả (mục tiêu di động) là 300 m."
             ),
             QuizQuestion(
-                "Đầu đạn PG-7V xuyên giáp theo nguyên lý nào?",
-                listOf("Đạn xuyên động năng", "Đạn nổ phá mảnh", "Đạn lõm hội tụ", "Đạn cháy"),
+                "Đầu đạn PG-7V xuyên được giáp thép đồng nhất dày bao nhiêu mm?",
+                listOf("120 mm", "180 mm", "260 mm", "400 mm"),
                 2,
-                "PG-7V là đạn lõm xuyên giáp tạo luồng xuyên hội tụ phá hủy vỏ giáp."
+                "Đạn lõm PG-7V có sức xuyên giáp thép đồng nhất 260 mm."
             )
         )
     )

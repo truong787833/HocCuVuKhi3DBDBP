@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "buildNumber": 2,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.1.0/HocCuVuKhi3DBDBP-v1.1.0.apk",
-  "releaseNotes": "Bổ sung Súng trường STV-215, tính năng nạp mô hình .glb thật trực tiếp từ thư mục tải về (không copy đúp) và tự giải phóng 100% RAM/GPU khi thoát màn hình 3D."
+  "version": "1.1.1",
+  "buildNumber": 3,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.1.1/HocCuVuKhi3DBDBP-v1.1.1.apk",
+  "releaseNotes": "Chuẩn hóa 100% số liệu kỹ chiến thuật, thứ tự tháo lắp, quy tắc an toàn và bộ câu hỏi trắc nghiệm cho 5 loại vũ khí (AK, STV-215, K54, B41, Lựu đạn F1)."
 }

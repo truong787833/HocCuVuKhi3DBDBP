@@ -19,3 +19,6 @@
   - Bổ sung **Súng trường STV-215** (`stv215`) với 7 cụm chi tiết, thông số kỹ chiến thuật, thứ tự tháo lắp và 5 câu hỏi trắc nghiệm.
   - Bổ sung cơ chế **Nạp mô hình `.glb` thật theo nhu cầu trực tiếp từ thư mục tải về** (`takePersistableUriPermission` + `/linked_models/` `PathHandler`, không copy đúp) và **tự động giải phóng 100% RAM/GPU (`disposeAll()` + `WebView.destroy()`)** khi thoát màn hình 3D hoặc chuyển về chế độ tách lớp.
   - Đồng bộ phiên bản `1.1.0` (`Build 2`), phát hành OTA lên GitHub Release `v1.1.0`.
+- **Nâng cấp v1.1.1 (Build 3):**
+  - Chuẩn hóa toàn bộ số liệu kỹ chiến thuật, thứ tự tháo lắp (AK 7 bước, STV-215 5 bước, K54 5 bước, B41 4 bước, F1), lưu ý an toàn và bộ câu hỏi – đáp án trắc nghiệm theo tài liệu chuẩn của đơn vị.
+  - Phát hành OTA lên GitHub Release `v1.1.1`.
