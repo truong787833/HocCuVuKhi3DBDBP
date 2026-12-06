@@ -1,0 +1,17 @@
+# PROJECT_MEMORY.md — Học Cụ Vũ Khí 3D - BĐBP
+
+## 1. Mục tiêu dự án
+Ứng dụng Android **Học Cụ Vũ Khí 3D - BĐBP** (`vn.bdbp.vukhi3d`), cung cấp mô hình vũ khí 3D 360° hoạt động 100% ngoại tuyến phục vụ huấn luyện Bộ đội Biên phòng, đồng bộ hệ sinh thái và chuẩn cập nhật OTA GitHub với **Học Liệu Số BĐBP**.
+
+## 2. Công nghệ & Kiến trúc
+- **Ngôn ngữ & UI:** Kotlin, Jetpack Compose (Material 3), `minSdk = 26`, `targetSdk = 34`.
+- **3D Engine 100% Offline:** `WebView` + `WebViewAssetLoader` (`https://appassets.androidplatform.net/assets/...` và `/custom_models/...`) + Three.js r128 UMD (`three.min.js`, `OrbitControls.js`, `GLTFLoader.js`) lưu cục bộ trong `assets/js/`.
+- **Mô hình 3D:** Hỗ trợ nạp `.glb` thật từ `assets/models/` hoặc nhập từ bộ nhớ ngoài vào `filesDir/custom_models/`, kèm **bộ dựng khối 3D chi tiết dự phòng** cho 4 loại vũ khí (Súng tiểu liên AK, Súng ngắn K54, Lựu đạn F1, Súng chống tăng B41) hỗ trợ tách rời chi tiết theo đúng hướng tháo lắp (Exploded View) và chạm từng bộ phận (Raycasting).
+- **Cập nhật OTA GitHub:** Đồng bộ `1.0.0` (`versionCode = 1`) với `https://raw.githubusercontent.com/truong787833/HocCuVuKhi3DBDBP/main/version.json`, chống lặp cập nhật và tự dọn cache APK cũ.
+- **Tích hợp hệ sinh thái:** Hỗ trợ Deep Link `bdbp://vukhi3d` và cấu trúc package sạch để dễ dàng gộp thành Gradle module trong siêu ứng dụng BĐBP về sau.
+
+## 3. Nhật ký & Trạng thái
+- **2026-12-06:** Khởi tạo dự án độc lập v1.0.0 (`HocCuVuKhi3DBDBP`):
+  - Hoàn thành toàn bộ mã nguồn Kotlin/Compose + Three.js r128 offline (`viewer.html`, `weapon_engine.js`) + dữ liệu 4 vũ khí (AK, K54, Lựu đạn F1, B41) + nhập file `.glb` ngoài + Đố vui 3D + Trắc nghiệm + OTA GitHub.
+  - Kiểm thử trực quan trên máy ảo Android (`HocLieuSo_Test`): xác nhận màn hình chính, mô hình 3D AK-47, các điểm đánh số `1..8`, thanh trượt tách rời chi tiết (Exploded View) hoạt động mượt mà.
+  - Đẩy mã nguồn lên `https://github.com/truong787833/HocLieuSoBDBP` -> `https://github.com/truong787833/HocCuVuKhi3DBDBP` và tạo Release `v1.0.0`.
