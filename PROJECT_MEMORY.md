@@ -27,3 +27,5 @@
   - Bổ sung thanh tìm kiếm không dấu và bộ lọc danh mục binh chủng trên `HomeScreen.kt`.
   - Phát hành OTA lên GitHub Release `v1.2.0`.
 - **Nâng cấp v1.2.1 (Build 5):** Chuẩn hóa số liệu, quy trình tháo lắp & lưu ý an toàn cho CKC (5 bước), RPK (7 bước), Bọc phá, Mìn ĐH-10 và Súng máy 12,7mm. Phát hành OTA `v1.2.1`.
+
+- **2026-12-07 (v1.2.2 - Build 6):** Sửa `WeaponDetailScreen.kt` không hủy `WebView`/`Weapon3DTab` khi bật Toàn màn hình 3D (chỉ ẩn `NavigationBar` khi `isFullscreen == true`), giữ nguyên chế độ `.glb` thật hoặc mô hình ghép và mức tách mảnh đang xem; bổ sung thanh kéo `Tách rời chi tiết` + nút `Đặt lại` ngay trong chế độ Toàn màn hình.

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "buildNumber": 5,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.2.1/HocCuVuKhi3DBDBP-v1.2.1.apk",
-  "releaseNotes": "Chuẩn hóa số liệu, quy trình tháo lắp & lưu ý an toàn cho CKC (5 bước), RPK (7 bước), Bọc phá, Mìn ĐH-10 và Súng máy 12,7mm."
+  "version": "1.2.2",
+  "buildNumber": 6,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.2.2/HocCuVuKhi3DBDBP-v1.2.2.apk",
+  "releaseNotes": "Sửa lỗi v1.2.2: Khi phóng to toàn màn hình 3D sẽ giữ nguyên đúng mô hình .glb thật hoặc mô hình ghép đang xem và giữ nguyên trạng thái tách mảnh; bổ sung thêm thanh kéo Tách rời chi tiết (Exploded View) và nút Đặt lại ngay trong chế độ Toàn màn hình."
 }
