@@ -1,6 +1,6 @@
 {
-  "version": "1.3.4",
-  "buildNumber": 11,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.4/HocCuVuKhi3DBDBP-v1.3.4.apk",
-  "releaseNotes": "Nâng cấp v1.3.4 (chuẩn GDQP tham chiếu tramgdqp.com/ThaoLapAKSo/): Tách riêng đủ 3 chi tiết trên AK-47 gồm Ống đựng phụ tùng (ak_tooltube trong báng), Thông nòng (ak_cleaning_rod rút thẳng về trước) và Ống dẫn thoi + Ốp lót tay trên (ak_upper_hg). Mục 2. Tháo lắp chạy đúng đủ 7 bước tháo rồi tự lắp ngược lại từ Bước 7 về Bước 1, giữ nguyên ốp lót tay dưới, nòng, hộp khóa nòng và báng súng cố định trên thân."
+  "version": "1.4.0",
+  "buildNumber": 12,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.4.0/HocCuVuKhi3DBDBP-v1.4.0.apk",
+  "releaseNotes": "Nâng cấp lớn v1.4.0 (giao diện & thao trường chuẩn Trạm GDQP): (1) Bổ sung bàn gỗ huấn luyện + tấm thảm xanh lá quân đội + 2 giá đỡ gỗ đặt súng trên nền thao trường sáng rõ, góc camera nhìn chếch mặt phải súng; (2) Khi tháo súng, từng bộ phận xếp gọn xuống thảm xanh từ phải qua trái đúng quy định; (3) Thêm chế độ 'Thực hành' tự bấm tháo/lắp trực tiếp trên mô hình 3D kèm đồng hồ bấm giờ (00:00), bộ đếm lỗi (SAI), nháy đỏ khi chạm sai và nút Gợi ý nháy vàng bộ phận đúng."
 }

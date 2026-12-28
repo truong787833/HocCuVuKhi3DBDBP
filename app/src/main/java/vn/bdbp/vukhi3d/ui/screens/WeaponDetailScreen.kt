@@ -160,6 +160,10 @@ private fun Weapon3DTab(
     var selectedPart by remember(weapon.id) { mutableStateOf<WeaponPart?>(null) }
     var selectedPartTitle by remember(weapon.id) { mutableStateOf("") }
     var activeSection by remember(weapon.id) { mutableStateOf("") }
+    var practiceStepText by remember(weapon.id) { mutableStateOf("THÁO · BƯỚC 1/7") }
+    var practiceWrong by remember(weapon.id) { mutableIntStateOf(0) }
+    var practiceClock by remember(weapon.id) { mutableStateOf("00:00") }
+    var practiceDone by remember(weapon.id) { mutableStateOf(false) }
     val supportsFiringSim = weapon.id in setOf("ak47", "stv215", "rpk", "k54", "ckc", "pk127", "b41")
 
     // Chế độ Đố vui 3D (chạm đúng bộ phận)
@@ -287,6 +291,19 @@ private fun Weapon3DTab(
                                         }
                                     }
                                 }
+
+                                @JavascriptInterface
+                                fun onPracticeUpdate(stepLabel: String, wrongCount: Int, timeStr: String, isDone: Boolean) {
+                                    post {
+                                        if (wrongCount > practiceWrong) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        }
+                                        practiceStepText = stepLabel
+                                        practiceWrong = wrongCount
+                                        practiceClock = timeStr
+                                        practiceDone = isDone
+                                    }
+                                }
                             },
                             "AndroidBridge"
                         )
@@ -314,6 +331,57 @@ private fun Weapon3DTab(
                     }
                 }
             )
+
+            // Thanh trạng thái gọn khi ở chế độ Thực hành (giống chuẩn Trạm GDQP)
+            if (activeSection == "practice") {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = if (practiceDone) Color(0xFF1B5E20) else Color(0xF2FFFFFF),
+                        shape = RoundedCornerShape(8.dp),
+                        tonalElevation = 4.dp
+                    ) {
+                        Text(
+                            text = practiceStepText,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = if (practiceDone) Color.White else Color(0xFF1B5E20),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp
+                        )
+                    }
+                    Surface(
+                        color = Color(0xF2FFFFFF),
+                        shape = RoundedCornerShape(8.dp),
+                        tonalElevation = 4.dp
+                    ) {
+                        Text(
+                            text = "SAI: $practiceWrong",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            color = if (practiceWrong > 0) Color(0xFFC62828) else Color(0xFF111827),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                    Surface(
+                        color = Color(0xF2FFFFFF),
+                        shape = RoundedCornerShape(8.dp),
+                        tonalElevation = 4.dp
+                    ) {
+                        Text(
+                            text = practiceClock,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            color = Color(0xFF111827),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
 
             // Nút Toàn màn hình / Đố vui 3D ở góc trên phải
             Row(
@@ -511,7 +579,8 @@ private fun Weapon3DTab(
                         val visualSections = remember(weapon.id) {
                             buildList {
                                 add("cautao" to "1. Cấu tạo")
-                                add("thaolap" to "2. Tháo lắp")
+                                add("thaolap" to "2. Hướng dẫn")
+                                add("practice" to "🛠 Thực hành")
                                 if (weapon.id in setOf("ak47", "rpk")) {
                                     add("khoaat" to "3. Khóa AT")
                                 }
@@ -549,14 +618,58 @@ private fun Weapon3DTab(
                                         } else {
                                             activeSection = key
                                             selectedPart = null
-                                            webViewRef?.evaluateJavascript(
-                                                "window.WeaponEngine && window.WeaponEngine.playVisualSection('$key');",
-                                                null
-                                            )
+                                            touchQuizActive = false
+                                            if (key == "practice") {
+                                                practiceWrong = 0
+                                                practiceClock = "00:00"
+                                                practiceDone = false
+                                                webViewRef?.evaluateJavascript(
+                                                    "window.WeaponEngine && window.WeaponEngine.startPractice();",
+                                                    null
+                                                )
+                                            } else {
+                                                webViewRef?.evaluateJavascript(
+                                                    "window.WeaponEngine && window.WeaponEngine.playVisualSection('$key');",
+                                                    null
+                                                )
+                                            }
                                         }
                                     },
                                     label = { Text(label, fontSize = 12.sp, maxLines = 1) }
                                 )
+                            }
+                        }
+
+                        if (activeSection == "practice") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        webViewRef?.evaluateJavascript(
+                                            "window.WeaponEngine && window.WeaponEngine.hintPractice();",
+                                            null
+                                        )
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    Text("💡 Gợi ý", fontSize = 12.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        practiceWrong = 0
+                                        practiceClock = "00:00"
+                                        practiceDone = false
+                                        webViewRef?.evaluateJavascript(
+                                            "window.WeaponEngine && window.WeaponEngine.startPractice();",
+                                            null
+                                        )
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    Text("↺ Làm lại", fontSize = 12.sp)
+                                }
                             }
                         }
                     }

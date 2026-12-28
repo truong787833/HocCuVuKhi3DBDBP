@@ -5,22 +5,24 @@
   const pinsLayer = document.getElementById("pins-layer");
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1b241f);
+  scene.background = new THREE.Color(0xc8dad2);
+  scene.fog = new THREE.Fog(0xc8dad2, 8, 22);
 
   const camera = new THREE.PerspectiveCamera(
-    42,
+    38,
     container.clientWidth / Math.max(1, container.clientHeight),
     0.05,
     100
   );
-  camera.position.set(-2.45, 1.10, 2.55);
+  // Góc nhìn chuẩn GDQP: chếch trên xuống chính diện BÊN PHẢI súng (báng bên trái, đầu nòng hướng phải)
+  camera.position.set(-2.95, 1.38, 0.35);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.18;
   container.insertBefore(renderer.domElement, pinsLayer);
 
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -30,26 +32,63 @@
   controls.maxDistance = 12;
   controls.autoRotateSpeed = 2.0;
 
-  // Ánh sáng studio 4 điểm giúp nổi bật kim loại thép xanh đen & gỗ óc chó từ Blender
-  const hemiLight = new THREE.HemisphereLight(0xf2faf4, 0x2a3830, 1.15);
+  // Ánh sáng thao trường tự nhiên 4 điểm
+  const hemiLight = new THREE.HemisphereLight(0xf8fcf8, 0x455a45, 1.25);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
-  keyLight.position.set(4, 6, 5);
+  const keyLight = new THREE.DirectionalLight(0xfffdf2, 1.65);
+  keyLight.position.set(-4, 7, 4);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xfff0c8, 0.95);
-  rimLight.position.set(-5, 3, -4);
+  const rimLight = new THREE.DirectionalLight(0xfff0c8, 0.75);
+  rimLight.position.set(5, 3, -4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xd8eee0, 0.72);
-  fillLight.position.set(-2, -3, 4);
+  const fillLight = new THREE.DirectionalLight(0xd8eee0, 0.65);
+  fillLight.position.set(-2, -2, -4);
   scene.add(fillLight);
 
-  // Lưới tọa độ chiến thuật
-  const grid = new THREE.GridHelper(10, 20, 0x3b6e4a, 0x24332a);
-  grid.position.y = -1.15;
-  scene.add(grid);
+  // Sân cỏ thao trường phía dưới bàn
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x4d623b, roughness: 0.95, metalness: 0.0 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1.78;
+  scene.add(ground);
+
+  // Bàn gỗ huấn luyện + Tấm thảm xanh lá quân đội + 2 Giá đỡ gỗ (giống chuẩn Trạm GDQP)
+  const tableGroup = new THREE.Group();
+  const tableWoodMat = new THREE.MeshStandardMaterial({ color: 0x9b7042, roughness: 0.68, metalness: 0.05 });
+  const matGreenMat = new THREE.MeshStandardMaterial({ color: 0x3b7a57, roughness: 0.86, metalness: 0.02 });
+  const standWoodMat = new THREE.MeshStandardMaterial({ color: 0x80532c, roughness: 0.62, metalness: 0.06 });
+
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 3.85), tableWoodMat);
+  tableTop.position.set(0, -0.78, 0);
+  tableGroup.add(tableTop);
+
+  const greenMat = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.02, 3.45), matGreenMat);
+  greenMat.position.set(0, -0.71, 0);
+  tableGroup.add(greenMat);
+
+  // 4 chân bàn gỗ
+  [[-1.02, -0.78, -1.72], [1.02, -0.78, -1.72], [-1.02, -0.78, 1.72], [1.02, -0.78, 1.72]].forEach((lp) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.0, 0.11), standWoodMat);
+    leg.position.set(lp[0], -1.28, lp[2]);
+    tableGroup.add(leg);
+  });
+
+  // 2 giá đỡ gỗ đặt súng trên mặt thảm xanh
+  [-0.58, 0.56].forEach((sz) => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.14), standWoodMat);
+    base.position.set(0, -0.68, sz);
+    tableGroup.add(base);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), standWoodMat);
+    post.position.set(0, -0.37, sz);
+    tableGroup.add(post);
+    const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.12), standWoodMat);
+    cradle.position.set(0, -0.07, sz);
+    tableGroup.add(cradle);
+  });
+  scene.add(tableGroup);
 
   let weaponRoot = null;
   let partEntries = []; // { id, name, group, basePos, explodeVec, pinEl, localAnchor }
@@ -610,6 +649,10 @@
   }
 
   function selectPartById(partId, notifyAndroid) {
+    if (practice.active && typeof handlePracticeTap === "function") {
+      handlePracticeTap(partId);
+      return;
+    }
     selectedPartId = partId;
     applyHighlight();
     const found = partEntries.find((p) => p.id === partId);
@@ -1222,6 +1265,19 @@
     }
 
     if (metaList && matchedNodes.length >= Math.max(2, metaList.length - 1)) {
+      // Đảm bảo các chi tiết tháo lắp chuẩn GDQP cũng nhận chạm Raycasting
+      ["ak_tooltube", "ak_cleaning_rod", "ak_spring", "ak_spring_guide", "ak_upper_hg"].forEach((rawId) => {
+        const rawNode = gltfScene.getObjectByName(rawId);
+        if (rawNode) {
+          rawNode.traverse((o) => {
+            if (o.isMesh) {
+              o.material = o.material ? o.material.clone() : cloneMat(MAT.steelDark);
+              o.userData.partId = rawId;
+              o.userData.partName = rawId;
+            }
+          });
+        }
+      });
       matchedNodes.forEach(({ meta, node }) => {
         node.userData.partId = meta.id;
         node.userData.partName = meta.name;
@@ -1296,8 +1352,8 @@
   }
 
   function resetCamera() {
-    camera.position.set(-2.45, 1.10, 2.55);
-    controls.target.set(0, 0, 0);
+    camera.position.set(-2.95, 1.38, 0.35);
+    controls.target.set(0, -0.15, 0);
     controls.update();
   }
 
@@ -1458,17 +1514,17 @@
   }
 
   // Kịch bản THÁO LẮP THÔNG THƯỜNG đúng 7 bước GDQP (tham chiếu tramgdqp.com/ThaoLapAKSo/)
-  // Phần cố định (hộp khóa nòng, nòng súng, ốp lót tay dưới, báng súng, bộ phận cò) GIỮ YÊN trên súng
+  // Khi tháo ra, từng bộ phận đặt gọn xuống TẤM THẢM XANH TRÊN BÀN từ PHẢI qua TRÁI
   const FIELD_STRIP_STEPS = {
     ak47: [
-      { id: "ak_magazine",     step: 1, mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.22 }, // B1: Hộp tiếp đạn — bẻ trước, rút xuống
-      { id: "ak_tooltube",     step: 2, mid: [0, 0, -0.18],    end: [0, -0.06, -0.46], rotX: 0.0, isRawNode: true }, // B2: Ống phụ tùng — rút từ hốc báng
-      { id: "ak_cleaning_rod", step: 3, mid: [0, -0.04, 0.35], end: [0, -0.12, 1.05],  rotX: 0.0, isRawNode: true }, // B3: Thông nòng — rút thẳng về trước
-      { id: "ak_cover",        step: 4, mid: [0, 0.14, -0.08], end: [0, 0.36, -0.24],  rotX: -0.16 }, // B4: Nắp hộp khóa nòng — nâng đuôi, nhấc lên-sau
-      { id: "ak_spring",       step: 5, mid: [0, 0.08, -0.08], end: [0, 0.56, -0.62],  rotX: 0.08, isRawNode: true }, // B5: Bộ phận đẩy về — đẩy nhẹ, nhấc rút ra
-      { id: "ak_spring_guide", step: 5, mid: [0, 0.08, -0.08], end: [0, 0.56, -0.62],  rotX: 0.08, isRawNode: true }, // B5b: Cốt dẫn lò xo đi cùng bộ đẩy về
-      { id: "ak_bolt",         step: 6, mid: [0, 0.04, -0.26], end: [0, 0.42, -0.46],  rotX: -0.08 }, // B6: Bệ khóa nòng & khóa nòng — lùi hết cỡ, nhấc lên
-      { id: "ak_upper_hg",     step: 7, mid: [0, 0.10, 0.04],  end: [0, 0.32, 0.16],   rotX: 0.12, isRawNode: true }  // B7: Ống dẫn thoi & ốp lót tay trên — ốp dưới giữ nguyên!
+      { id: "ak_magazine",     step: 1, mid: [0, -0.22, 0.14], end: [-0.62, -0.34, 1.15], rotX: -0.22 }, // B1: Hộp tiếp đạn
+      { id: "ak_tooltube",     step: 2, mid: [0, 0, -0.22],    end: [-0.62, -0.60, 0.72], rotX: 0.0, isRawNode: true }, // B2: Ống phụ tùng
+      { id: "ak_cleaning_rod", step: 3, mid: [0, -0.04, 0.35], end: [-0.62, -0.76, 0.30], rotX: 0.0, isRawNode: true }, // B3: Thông nòng
+      { id: "ak_cover",        step: 4, mid: [0, 0.18, -0.08], end: [-0.62, -0.82, -0.10], rotX: 0.0 }, // B4: Nắp hộp khóa nòng
+      { id: "ak_spring",       step: 5, mid: [0, 0.14, -0.08], end: [-0.62, -0.80, -0.52], rotX: 0.0, isRawNode: true }, // B5: Lò xo đẩy về
+      { id: "ak_spring_guide", step: 5, mid: [0, 0.14, -0.08], end: [-0.62, -0.80, -0.52], rotX: 0.0, isRawNode: true }, // B5b: Cốt dẫn lò xo
+      { id: "ak_bolt",         step: 6, mid: [0, 0.10, -0.26], end: [-0.62, -0.80, -0.92], rotX: 0.0 }, // B6: Bệ khóa nòng
+      { id: "ak_upper_hg",     step: 7, mid: [0, 0.14, 0.04],  end: [-0.62, -0.84, -1.25], rotX: 0.0, isRawNode: true }  // B7: Ống dẫn thoi & ốp lót tay trên
     ],
     stv215: [
       { id: "stv_magazine",  mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.20 },
@@ -1555,9 +1611,9 @@
       controls.autoRotate = true;
       controls.autoRotateSpeed = 1.6;
     } else if (secKey === "thaolap") {
-      // Mục 2: Tháo lắp — trình diễn hoạt ảnh tháo từng cụm theo đúng thứ tự
-      camera.position.set(-2.85, 1.25, 2.65);
-      controls.target.set(0, 0, 0);
+      // Mục 2: Tháo lắp — góc nhìn bàn huấn luyện xanh lá đặt gọn từ phải qua trái
+      camera.position.set(-3.05, 1.48, 0.25);
+      controls.target.set(-0.22, -0.30, 0);
     } else if (secKey === "khoaat") {
       // Mục 3: Khóa an toàn — phóng cận mặt phải hộp khóa nòng, gạt 3 nấc
       camera.position.set(-1.35, 0.32, -0.05);
@@ -1837,6 +1893,44 @@
       }
     }
 
+    if (practice.active) {
+      if (practice.phase !== "done") {
+        const prevSec = Math.floor(practice.elapsed);
+        practice.elapsed += rawDt;
+        if (Math.floor(practice.elapsed) !== prevSec) notifyPracticeUi();
+      }
+      const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
+      steps.forEach((st, idx) => {
+        const sNum = st.step || (idx + 1);
+        const a = practice.anims[sNum];
+        if (!a) return;
+        if (Math.abs(a.cur - a.target) > 0.002) {
+          a.cur += (a.target - a.cur) * Math.min(1, rawDt * 4.5);
+        } else {
+          a.cur = a.target;
+        }
+        applyFieldStripStep(st, a.cur);
+      });
+      if (practice.wrongTimer > 0) {
+        practice.wrongTimer -= rawDt;
+        if (practice.wrongTimer <= 0 && practice.wrongNode) {
+          flashObject(practice.wrongNode, 0x000000, 0);
+          practice.wrongNode = null;
+        }
+      }
+      if (practice.hintTimer > 0) {
+        practice.hintTimer -= rawDt;
+        const expectedStep = practice.phase === "disasm" ? practice.stepIdx : (practice.maxStep + 1 - practice.stepIdx);
+        const pulse = 0.45 + 0.4 * Math.sin(practice.hintTimer * 12);
+        steps.forEach((st, idx) => {
+          if ((st.step || (idx + 1)) === expectedStep) {
+            flashObject(st.id, 0xfbc02d, practice.hintTimer > 0 ? pulse : 0);
+          }
+        });
+        if (practice.hintTimer <= 0) clearAllPracticeHighlights();
+      }
+    }
+
     // Xoay cần định cách bắn mượt giữa 3 nấc (An toàn / Liên thanh / Phát một)
     if (sp && sp.selector) {
       const sel = weaponRoot.getObjectByName(sp.selector);
@@ -1920,6 +2014,124 @@
     }
   }
 
+    // ==================== CHẾ ĐỘ THỰC HÀNH TỰ THÁO LẮP (TÍNH GIỜ & ĐẾM LỖI) ====================
+    const practice = {
+      active: false,
+      phase: "disasm", // "disasm" | "asm" | "done"
+      stepIdx: 1,
+      maxStep: 7,
+      wrong: 0,
+      elapsed: 0,
+      hintTimer: 0,
+      wrongNode: null,
+      wrongTimer: 0,
+      anims: {} // stepNum -> { cur, target }
+    };
+
+    function getPracticeMaxStep() {
+      const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
+      return steps.reduce((m, st, i) => Math.max(m, st.step || (i + 1)), 1);
+    }
+
+    function flashObject(objOrId, colorHex, intensity) {
+      if (!weaponRoot) return;
+      const node = typeof objOrId === "string" ? weaponRoot.getObjectByName(objOrId) : objOrId;
+      if (!node) return;
+      node.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.material.emissive = new THREE.Color(colorHex);
+          o.material.emissiveIntensity = intensity;
+        }
+      });
+    }
+
+    function clearAllPracticeHighlights() {
+      if (!weaponRoot) return;
+      weaponRoot.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.material.emissive = new THREE.Color(0x000000);
+          o.material.emissiveIntensity = 0;
+        }
+      });
+    }
+
+    function notifyPracticeUi() {
+      if (window.AndroidBridge && window.AndroidBridge.onPracticeUpdate) {
+        const secs = Math.floor(practice.elapsed);
+        const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+        const ss = String(secs % 60).padStart(2, "0");
+        const label = practice.phase === "done"
+          ? "HOÀN THÀNH"
+          : ((practice.phase === "disasm" ? "THÁO" : "LẮP") + " · BƯỚC " + practice.stepIdx + "/" + practice.maxStep);
+        window.AndroidBridge.onPracticeUpdate(label, practice.wrong, mm + ":" + ss, practice.phase === "done");
+      }
+    }
+
+    function handlePracticeTap(partId) {
+      if (!practice.active || practice.phase === "done") return;
+      const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
+      const expectedStep = practice.phase === "disasm" ? practice.stepIdx : (practice.maxStep + 1 - practice.stepIdx);
+      const validIds = steps
+        .filter((st, idx) => (st.step || (idx + 1)) === expectedStep)
+        .map((st) => st.id);
+      if (validIds.indexOf(partId) >= 0) {
+        practice.anims[expectedStep] = practice.anims[expectedStep] || { cur: practice.phase === "disasm" ? 0 : 1, target: 0 };
+        practice.anims[expectedStep].target = practice.phase === "disasm" ? 1 : 0;
+        clearAllPracticeHighlights();
+        practice.hintTimer = 0;
+        if (practice.stepIdx < practice.maxStep) {
+          practice.stepIdx++;
+        } else if (practice.phase === "disasm") {
+          practice.phase = "asm";
+          practice.stepIdx = 1;
+        } else {
+          practice.phase = "done";
+        }
+        notifyPracticeUi();
+      } else {
+        practice.wrong++;
+        practice.wrongNode = partId;
+        practice.wrongTimer = 0.55;
+        flashObject(partId, 0xef4444, 0.85);
+        notifyPracticeUi();
+      }
+    }
+
+    function startPracticeInternal() {
+      stopVisualSection();
+      showPins = false;
+      practice.active = true;
+      practice.phase = "disasm";
+      practice.stepIdx = 1;
+      practice.maxStep = getPracticeMaxStep();
+      practice.wrong = 0;
+      practice.elapsed = 0;
+      practice.hintTimer = 0;
+      practice.anims = {};
+      for (let k = 1; k <= practice.maxStep; k++) {
+        practice.anims[k] = { cur: 0, target: 0 };
+      }
+      clearAllPracticeHighlights();
+      camera.position.set(-3.05, 1.48, 0.25);
+      controls.target.set(-0.22, -0.30, 0);
+      controls.update();
+      const el = document.getElementById("status-pill");
+      if (el) el.style.display = "none";
+      notifyPracticeUi();
+    }
+
+    function stopPracticeInternal() {
+      practice.active = false;
+      practice.hintTimer = 0;
+      clearAllPracticeHighlights();
+      stopVisualSection();
+    }
+
+    function hintPracticeInternal() {
+      if (!practice.active || practice.phase === "done") return;
+      practice.hintTimer = 1.6;
+    }
+
   // API giao tiếp với Kotlin
   window.WeaponEngine = {
     loadWeapon: function (weaponId, glbUrl) {
@@ -1951,8 +2163,11 @@
     fireShot: function () { fireShotInternal(); },
     reloadMag: function () { reloadMagInternal(); },
     toggleCover: function () { toggleCoverInternal(); },
-    playVisualSection: function (secKey) { playVisualSectionInternal(secKey); },
-    stopVisualSection: function () { stopVisualSection(); },
+    playVisualSection: function (secKey) { practice.active = false; playVisualSectionInternal(secKey); },
+    stopVisualSection: function () { stopPracticeInternal(); },
+    startPractice: function () { startPracticeInternal(); },
+    stopPractice: function () { stopPracticeInternal(); },
+    hintPractice: function () { hintPracticeInternal(); },
     setExplode: function (percent) {
       explodeFactor = Math.max(0, Math.min(1, Number(percent) / 100));
       partEntries.forEach((entry) => {
