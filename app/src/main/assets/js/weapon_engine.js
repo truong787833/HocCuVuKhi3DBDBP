@@ -5,7 +5,7 @@
   const pinsLayer = document.getElementById("pins-layer");
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x121814);
+  scene.background = new THREE.Color(0x1b241f);
 
   const camera = new THREE.PerspectiveCamera(
     42,
@@ -13,14 +13,14 @@
     0.05,
     100
   );
-  camera.position.set(2.8, 1.35, 3.3);
+  camera.position.set(2.45, 1.15, 2.85);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.25;
   container.insertBefore(renderer.domElement, pinsLayer);
 
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -30,24 +30,24 @@
   controls.maxDistance = 12;
   controls.autoRotateSpeed = 2.0;
 
-  // Ánh sáng studio 3 điểm
-  const hemiLight = new THREE.HemisphereLight(0xdff0e0, 0x1b241d, 0.85);
+  // Ánh sáng studio 4 điểm giúp nổi bật kim loại thép xanh đen & gỗ óc chó từ Blender
+  const hemiLight = new THREE.HemisphereLight(0xf2faf4, 0x2a3830, 1.15);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
   keyLight.position.set(4, 6, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xfbc02d, 0.55);
+  const rimLight = new THREE.DirectionalLight(0xfff0c8, 0.95);
   rimLight.position.set(-5, 3, -4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xc8e6c9, 0.45);
-  fillLight.position.set(0, -4, 3);
+  const fillLight = new THREE.DirectionalLight(0xd8eee0, 0.72);
+  fillLight.position.set(-2, -3, 4);
   scene.add(fillLight);
 
   // Lưới tọa độ chiến thuật
-  const grid = new THREE.GridHelper(10, 20, 0x2e7d32, 0x1e2c20);
+  const grid = new THREE.GridHelper(10, 20, 0x3b6e4a, 0x24332a);
   grid.position.y = -1.15;
   scene.add(grid);
 
@@ -577,8 +577,12 @@
 
     partEntries.forEach((entry) => {
       if (!entry.pinEl) return;
-      tempV.copy(entry.localAnchor).add(entry.group.position);
-      tempV.applyMatrix4(weaponRoot.matrixWorld);
+      if (entry.useGroupWorld) {
+        tempV.copy(entry.localAnchor).applyMatrix4(entry.group.matrixWorld);
+      } else {
+        tempV.copy(entry.localAnchor).add(entry.group.position);
+        tempV.applyMatrix4(weaponRoot.matrixWorld);
+      }
       tempV.project(camera);
       if (tempV.z > 1) {
         entry.pinEl.style.display = "none";
@@ -1125,7 +1129,68 @@
     resetCamera();
   }
 
-  function setupLoadedGltf(gltfScene) {
+  // Bản đồ các cụm bộ phận tách rời chuẩn tháo lắp cho mô hình Blender (.glb)
+  const BLENDER_PART_MAP = {
+    ak47: [
+      { id: "ak_barrel", name: "Nòng súng & Bộ phận ngắm", exp: [0, 0.22, 0.85], off: [0, 0.06, 0.35] },
+      { id: "ak_receiver", name: "Hộp khóa nòng & Tay nắm", exp: [0, 0, 0], off: [0, -0.18, -0.32] },
+      { id: "ak_cover", name: "Nắp hộp khóa nòng", exp: [0, 0.78, -0.12], off: [0, 0.06, 0] },
+      { id: "ak_bolt", name: "Bệ khóa nòng & Bộ phận đẩy về", exp: [0.42, 0.44, -0.68], off: [0.06, 0.04, 0.08] },
+      { id: "ak_handguard", name: "Ốp lót tay & Ống dẫn thoi", exp: [0, 0.50, 0.40], off: [0, 0.04, 0] },
+      { id: "ak_stock", name: "Báng súng", exp: [0, -0.05, -0.88], off: [0, 0, 0] },
+      { id: "ak_magazine", name: "Hộp tiếp đạn cong (30 viên)", exp: [0, -0.88, 0.18], off: [0, 0, 0] },
+      { id: "ak_trigger", name: "Bộ phận cò & Vòng bảo vệ", exp: [0, -0.50, -0.14], off: [0, -0.05, 0.04] }
+    ],
+    stv215: [
+      { id: "stv_barrel", name: "Nòng súng & Loa che lửa", exp: [0, 0.20, 0.82] },
+      { id: "stv_receiver", name: "Thân súng & Tay nắm polymer", exp: [0, 0, 0], off: [0, -0.16, -0.26] },
+      { id: "stv_cover", name: "Nắp hộp khóa nòng & Ray Picatinny", exp: [0, 0.78, -0.12] },
+      { id: "stv_bolt", name: "Bệ khóa nòng & Tay kéo bệ khóa nòng", exp: [0.42, 0.42, -0.68] },
+      { id: "stv_handguard", name: "Ốp lót tay polymer & Ray phụ kiện", exp: [0, 0.50, 0.40] },
+      { id: "stv_stock", name: "Báng gập polymer", exp: [0, -0.05, -0.86] },
+      { id: "stv_magazine", name: "Hộp tiếp đạn cong (30 viên)", exp: [0, -0.88, 0.18] }
+    ],
+    k54: [
+      { id: "k54_frame", name: "Thân súng & Tay nắm", exp: [0, 0, 0], off: [0, -0.12, -0.15] },
+      { id: "k54_slide", name: "Khối khóa nòng (Thanh trượt)", exp: [0, 0.50, -0.58] },
+      { id: "k54_barrel", name: "Nòng súng", exp: [0, 0.18, 0.78] },
+      { id: "k54_spring", name: "Lò xo đẩy về & Cốt lò xo", exp: [0, -0.22, 0.68] },
+      { id: "k54_magazine", name: "Hộp tiếp đạn (8 viên)", exp: [0, -0.86, -0.20] },
+      { id: "k54_trigger", name: "Cò súng & Búa đập", exp: [0, -0.40, 0.14], off: [0, -0.05, 0.05] }
+    ],
+    b41: [
+      { id: "b41_tube", name: "Thân ống phóng & Loa phụt", exp: [0, 0, 0] },
+      { id: "b41_wood", name: "Ốp gỗ cách nhiệt", exp: [0, 0.56, -0.22] },
+      { id: "b41_grip", name: "Tay nắm & Bộ phận cò", exp: [0, -0.68, 0.18] },
+      { id: "b41_sight", name: "Kính ngắm quang học PGO-7", exp: [-0.76, 0.48, 0.14] },
+      { id: "b41_warhead", name: "Đầu đạn lõm xuyên giáp PG-7", exp: [0, 0, 1.18] },
+      { id: "b41_booster", name: "Ống liều phóng & Cánh ổn định", exp: [0, 0, 0.64] }
+    ],
+    ckc: [
+      { id: "ckc_barrel", name: "Nòng súng & Lê gập", exp: [0, 0.22, 0.85] },
+      { id: "ckc_stock", name: "Thân gỗ & Báng súng", exp: [0, -0.32, -0.42] },
+      { id: "ckc_receiver", name: "Hộp khóa nòng", exp: [0, 0, 0] },
+      { id: "ckc_bolt", name: "Khóa nòng & Bệ khóa nòng", exp: [0.42, 0.50, -0.42] },
+      { id: "ckc_magazine", name: "Hộp tiếp đạn liền (10 viên)", exp: [0, -0.78, 0.14] }
+    ],
+    rpk: [
+      { id: "rpk_barrel", name: "Nòng súng dài & Khối trích khí", exp: [0, 0.22, 0.85] },
+      { id: "rpk_bipod", name: "Chân súng hai càng", exp: [0, -0.58, 0.68] },
+      { id: "rpk_receiver", name: "Hộp khóa nòng & Tay nắm", exp: [0, 0, 0] },
+      { id: "rpk_cover", name: "Nắp hộp khóa nòng & Thước ngắm", exp: [0, 0.78, -0.14] },
+      { id: "rpk_stock", name: "Báng súng lớn", exp: [0, -0.05, -0.88] },
+      { id: "rpk_magazine", name: "Hộp tiếp đạn 40 viên (hoặc trống 75 viên)", exp: [0, -0.88, 0.18] }
+    ],
+    pk127: [
+      { id: "pk127_barrel", name: "Nòng súng 12,7mm & Loa giảm giật", exp: [0, 0.48, 0.88] },
+      { id: "pk127_receiver", name: "Hộp khóa nòng & Tay nắm kép", exp: [0, 0.40, -0.42] },
+      { id: "pk127_sight", name: "Kính ngắm phòng không vòng tròn", exp: [-0.58, 0.68, 0] },
+      { id: "pk127_tripod", name: "Giá ba chân phòng không / bắn mặt đất", exp: [0, -0.58, 0] },
+      { id: "pk127_ammo", name: "Hộp đạn 12,7×108 mm (50 viên)", exp: [0.68, 0.32, 0] }
+    ]
+  };
+
+  function setupLoadedGltf(gltfScene, weaponId) {
     clearCurrentWeapon();
     const box = new THREE.Box3().setFromObject(gltfScene);
     const size = new THREE.Vector3();
@@ -1134,7 +1199,7 @@
     box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-    const scale = 2.6 / maxDim;
+    const scale = 2.65 / maxDim;
     gltfScene.scale.setScalar(scale);
     gltfScene.position.sub(center.multiplyScalar(scale));
 
@@ -1142,7 +1207,55 @@
     root.add(gltfScene);
     weaponRoot = root;
     scene.add(weaponRoot);
+    weaponRoot.updateMatrixWorld(true);
 
+    // Kiểm tra xem file .glb có phải mô hình đa bộ phận chuẩn từ Blender không
+    const metaList = weaponId ? BLENDER_PART_MAP[weaponId] : null;
+    const matchedNodes = [];
+    if (metaList) {
+      metaList.forEach((meta) => {
+        const node = gltfScene.getObjectByName(meta.id);
+        if (node) matchedNodes.push({ meta, node });
+      });
+    }
+
+    if (metaList && matchedNodes.length >= Math.max(2, metaList.length - 1)) {
+      matchedNodes.forEach(({ meta, node }) => {
+        node.userData.partId = meta.id;
+        node.userData.partName = meta.name;
+        node.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.material = obj.material ? obj.material.clone() : cloneMat(MAT.steelDark);
+            obj.userData.partId = meta.id;
+            obj.userData.partName = meta.name;
+          }
+        });
+        const nBox = new THREE.Box3().setFromObject(node);
+        const wCenter = new THREE.Vector3();
+        nBox.getCenter(wCenter);
+        if (meta.off) {
+          wCenter.x += meta.off[0] * scale;
+          wCenter.y += meta.off[1] * scale;
+          wCenter.z += meta.off[2] * scale;
+        }
+        const localAnchor = node.worldToLocal(wCenter.clone());
+        partEntries.push({
+          id: meta.id,
+          name: meta.name,
+          group: node,
+          basePos: node.position.clone(),
+          explodeVec: new THREE.Vector3(meta.exp[0] / scale, meta.exp[1] / scale, meta.exp[2] / scale),
+          localAnchor: localAnchor,
+          useGroupWorld: true,
+          pinEl: null
+        });
+      });
+      createPins();
+      resetCamera();
+      return;
+    }
+
+    // Trường hợp file .glb nhập ngoài tùy chỉnh
     const modelCenter = new THREE.Vector3(0, 0, 0);
     let idx = 1;
     gltfScene.traverse((obj) => {
@@ -1155,7 +1268,7 @@
         if (dir.lengthSq() < 0.001) {
           dir.set((idx % 3) - 1, 0.6, ((idx + 1) % 3) - 1);
         }
-        dir.normalize().multiplyScalar(0.9);
+        dir.normalize().multiplyScalar(0.9 / scale);
         const pId = `custom_mesh_${idx}`;
         const pName = obj.name && obj.name.trim() ? obj.name.trim() : `Chi tiết ${idx}`;
         obj.userData.partId = pId;
@@ -1166,7 +1279,8 @@
           group: obj,
           basePos: obj.position.clone(),
           explodeVec: dir,
-          localAnchor: mCenter.sub(obj.position),
+          localAnchor: obj.worldToLocal(mCenter.clone()),
+          useGroupWorld: true,
           pinEl: null
         });
         idx++;
@@ -1180,7 +1294,7 @@
   }
 
   function resetCamera() {
-    camera.position.set(2.8, 1.35, 3.3);
+    camera.position.set(2.45, 1.15, 2.85);
     controls.target.set(0, 0, 0);
     controls.update();
   }
@@ -1231,12 +1345,16 @@
   // API giao tiếp với Kotlin
   window.WeaponEngine = {
     loadWeapon: function (weaponId, glbUrl) {
-      if (glbUrl && glbUrl.length > 0 && THREE.GLTFLoader) {
+      let targetUrl = glbUrl;
+      if ((!targetUrl || targetUrl.length === 0) && BLENDER_PART_MAP[weaponId]) {
+        targetUrl = `https://appassets.androidplatform.net/assets/models/${weaponId}.glb`;
+      }
+      if (targetUrl && targetUrl.length > 0 && THREE.GLTFLoader) {
         const loader = new THREE.GLTFLoader();
         loader.load(
-          glbUrl,
+          targetUrl,
           function (gltf) {
-            setupLoadedGltf(gltf.scene);
+            setupLoadedGltf(gltf.scene, weaponId);
           },
           undefined,
           function () {

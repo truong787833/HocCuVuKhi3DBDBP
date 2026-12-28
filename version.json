@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
-  "buildNumber": 6,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.2.2/HocCuVuKhi3DBDBP-v1.2.2.apk",
-  "releaseNotes": "Sửa lỗi v1.2.2: Khi phóng to toàn màn hình 3D sẽ giữ nguyên đúng mô hình .glb thật hoặc mô hình ghép đang xem và giữ nguyên trạng thái tách mảnh; bổ sung thêm thanh kéo Tách rời chi tiết (Exploded View) và nút Đặt lại ngay trong chế độ Toàn màn hình."
+  "version": "1.3.0",
+  "buildNumber": 7,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.0/HocCuVuKhi3DBDBP-v1.3.0.apk",
+  "releaseNotes": "Nâng cấp lớn v1.3.0: Dựng mới bằng Blender 4.2 toàn bộ 7 mẫu súng đa bộ phận (.glb tích hợp sẵn, tách rời/tháo lắp mượt mà như thật, gán số 1..8 chuẩn không đè nhau): Súng tiểu liên AK-47, STV-215, Súng ngắn K54, B41 (RPG-7), CKC (SKS), Trung liên RPK và Súng máy phòng không 12,7 mm; nâng cấp ánh sáng studio 4 điểm nổi rõ chi tiết thép & gỗ óc chó."
 }
