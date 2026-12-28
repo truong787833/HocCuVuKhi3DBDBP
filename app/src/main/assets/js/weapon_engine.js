@@ -1369,13 +1369,13 @@
   };
 
   const SIM_SPECS = {
-    ak47: { maxAmmo: 30, bolt: "ak_bolt", cover: "ak_cover", selector: "ak_selector", muzzle: [0, 0.06, 1.48], eject: [-0.07, 0.08, 0.02], boltDist: 0.30 },
-    stv215: { maxAmmo: 30, bolt: "stv_bolt", cover: "stv_cover", selector: null, muzzle: [0, 0.05, 1.38], eject: [-0.07, 0.08, 0.02], boltDist: 0.28 },
-    rpk: { maxAmmo: 40, bolt: null, cover: "rpk_cover", selector: "rpk_selector", muzzle: [0, 0.06, 1.56], eject: [-0.07, 0.08, 0.02], boltDist: 0.22 },
-    k54: { maxAmmo: 8, bolt: "k54_slide", cover: null, selector: null, muzzle: [0, 0.22, 1.32], eject: [-0.08, 0.24, 0.08], boltDist: 0.26 },
-    ckc: { maxAmmo: 10, bolt: "ckc_bolt", cover: null, selector: null, muzzle: [0, 0.06, 1.52], eject: [-0.06, 0.14, 0.0], boltDist: 0.28 },
-    pk127: { maxAmmo: 50, bolt: null, cover: null, selector: null, muzzle: [0, 0.26, 1.58], eject: [-0.09, 0.22, -0.15], boltDist: 0.16 },
-    b41: { maxAmmo: 1, bolt: null, cover: null, selector: null, muzzle: [0, 0.05, 1.50], backblast: [0, 0.05, -1.25], isRocket: true }
+    ak47: { maxAmmo: 30, bolt: "ak_bolt", spring: "ak_spring", cover: "ak_cover", selector: "ak_selector", muzzle: [0, 0.055, 1.56], eject: [-0.075, 0.095, 0.02], boltDist: 0.19 },
+    stv215: { maxAmmo: 30, bolt: "stv_bolt", spring: null, cover: "stv_cover", selector: null, muzzle: [0, 0.05, 1.38], eject: [-0.075, 0.095, 0.02], boltDist: 0.18 },
+    rpk: { maxAmmo: 40, bolt: null, spring: null, cover: "rpk_cover", selector: "rpk_selector", muzzle: [0, 0.06, 1.56], eject: [-0.075, 0.095, 0.02], boltDist: 0.16 },
+    k54: { maxAmmo: 8, bolt: "k54_slide", spring: null, cover: null, selector: null, muzzle: [0, 0.22, 1.32], eject: [-0.085, 0.24, 0.08], boltDist: 0.16 },
+    ckc: { maxAmmo: 10, bolt: "ckc_bolt", spring: null, cover: null, selector: null, muzzle: [0, 0.06, 1.52], eject: [-0.065, 0.14, 0.0], boltDist: 0.18 },
+    pk127: { maxAmmo: 50, bolt: null, spring: null, cover: null, selector: null, muzzle: [0, 0.26, 1.58], eject: [-0.095, 0.22, -0.15], boltDist: 0.14 },
+    b41: { maxAmmo: 1, bolt: null, spring: null, cover: null, selector: null, muzzle: [0, 0.05, 1.50], backblast: [0, 0.05, -1.25], isRocket: true }
   };
 
   let simModeVisualOnly = false;
@@ -1398,13 +1398,17 @@
   function setXrayVisual(enabled) {
     simXrayOn = Boolean(enabled);
     if (!weaponRoot) return;
-    const xrayIds = ["ak_receiver", "ak_cover", "ak_handguard", "stv_receiver", "stv_cover", "rpk_receiver", "rpk_cover", "k54_slide", "ckc_receiver"];
+    const shellIds = ["ak_receiver", "ak_handguard", "stv_receiver", "stv_cover", "rpk_receiver", "rpk_cover", "k54_slide", "ckc_receiver"];
+    const coverIds = ["ak_cover"];
     partEntries.forEach((e) => {
-      if (xrayIds.indexOf(e.id) >= 0) {
+      const isCover = coverIds.indexOf(e.id) >= 0;
+      const isShell = shellIds.indexOf(e.id) >= 0;
+      if (isCover || isShell) {
         e.group.traverse((obj) => {
           if (obj.isMesh && obj.material) {
             obj.material.transparent = simXrayOn;
-            obj.material.opacity = simXrayOn ? 0.24 : 1.0;
+            obj.material.opacity = simXrayOn ? (isCover ? 0.10 : 0.22) : 1.0;
+            obj.material.depthWrite = !simXrayOn;
             obj.material.needsUpdate = true;
           }
         });
@@ -1424,6 +1428,10 @@
     if (sp && sp.cover && weaponRoot) {
       const c = weaponRoot.getObjectByName(sp.cover);
       if (c) c.visible = true;
+    }
+    if (sp && sp.spring && weaponRoot) {
+      const spr = weaponRoot.getObjectByName(sp.spring);
+      if (spr) spr.scale.z = 1;
     }
     sim.coverOpen = false;
     explodeFactor = 0;
@@ -1467,25 +1475,25 @@
       setFireModeInternal("semi");
       sim.rackAnim = 1.0;
     } else if (secKey === "phatmot") {
-      // Mục 5: Bắn phát một — góc nghiêng phải thấy đầu nòng + vỏ đạn văng
-      camera.position.set(-2.55, 0.85, 1.85);
-      controls.target.set(0, 0.05, 0.35);
+      // Mục 5: Bắn phát một — góc nghiêng phải thấy đầu nòng + đạn bay + vỏ đạn văng
+      camera.position.set(-2.55, 0.72, 1.85);
+      controls.target.set(0, 0.05, 0.42);
       simSpeedMul = 0.55;
       setFireModeInternal("semi");
       executeSingleShot();
     } else if (secKey === "lienthanh") {
       // Mục 6: Bắn liên thanh — góc nghiêng phải thấy loạt đạn bay & vỏ đạn liên tục
-      camera.position.set(-2.65, 0.90, 1.95);
-      controls.target.set(0, 0.05, 0.35);
+      camera.position.set(-2.65, 0.78, 1.95);
+      controls.target.set(0, 0.05, 0.42);
       setFireModeInternal("auto");
       sim.burstLeft = Math.min(6, sim.ammo);
       sim.burstDelay = 0.05;
     } else if (secKey === "xray") {
-      // Mục 7: Nguyên lý bên trong (X-Ray Slow-Motion)
-      camera.position.set(-1.65, 0.42, 0.25);
-      controls.target.set(0, 0.05, 0.0);
+      // Mục 7: Nguyên lý bên trong (X-Ray Slow-Motion) — nhìn rõ bệ khóa nòng lùi & lò xo NÉN gọn trong hộp khóa nòng
+      camera.position.set(-1.45, 0.42, 0.10);
+      controls.target.set(0, 0.06, -0.05);
       setXrayVisual(true);
-      simSpeedMul = 0.28;
+      simSpeedMul = 0.25;
       setFireModeInternal("semi");
       executeSingleShot();
     }
@@ -1568,14 +1576,25 @@
   function spawnMuzzleFlash(pos, colorHex, radius) {
     const fx = ensureFx();
     if (!fx) return;
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(radius || 0.14, 10, 10),
-      new THREE.MeshBasicMaterial({ color: colorHex || 0xfde047, transparent: true, opacity: 0.95 })
+    // Chớp lửa đầu nòng dạng tia nón sắc nét thay vì khối cầu mờ khổng lồ
+    const r = radius || 0.075;
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(r * 0.72, r * 3.1, 8),
+      new THREE.MeshBasicMaterial({ color: colorHex || 0xffc107, transparent: true, opacity: 0.95 })
     );
-    mesh.position.set(pos[0], pos[1], pos[2]);
-    mesh.userData = { life: 0.16, maxLife: 0.16, grow: 2.0 };
-    fx.add(mesh);
-    simFlashes.push(mesh);
+    cone.rotation.x = Math.PI / 2;
+    cone.position.set(pos[0], pos[1], pos[2] + r * 1.45);
+    cone.userData = { life: 0.085, maxLife: 0.085, grow: 0.45 };
+    fx.add(cone);
+    simFlashes.push(cone);
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(r * 0.45, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfffde7, transparent: true, opacity: 0.98 })
+    );
+    core.position.set(pos[0], pos[1], pos[2] + r * 0.3);
+    core.userData = { life: 0.07, maxLife: 0.07, grow: 0.3 };
+    fx.add(core);
+    simFlashes.push(core);
   }
 
   function spawnBullet(pos, isRocket) {
@@ -1601,11 +1620,11 @@
       MAT.brass.clone()
     );
     c.position.set(pos[0], pos[1], pos[2]);
-    // Hất vỏ đạn sang BÊN PHẢI xạ thủ (-X trong Three.js), nảy lên rồi rơi theo trọng lực
+    // Hất vỏ đạn sang BÊN PHẢI xạ thủ (-X trong Three.js), văng cao & ra xa khỏi tay cầm/băng đạn
     c.userData = {
-      vel: new THREE.Vector3(-(1.1 + Math.random() * 0.45), 1.35 + Math.random() * 0.45, -0.15 + Math.random() * 0.3),
+      vel: new THREE.Vector3(-(1.55 + Math.random() * 0.45), 1.45 + Math.random() * 0.35, 0.08 + Math.random() * 0.25),
       rot: new THREE.Vector3(10, 8, 12),
-      life: 1.5
+      life: 1.4
     };
     fx.add(c);
     simCasings.push(c);
@@ -1620,7 +1639,7 @@
     }
     sim.ammo = Math.max(0, sim.ammo - 1);
     sim.recoilAnim = 1.0;
-    spawnMuzzleFlash(sp.muzzle, sp.isRocket ? 0xf97316 : 0xfde047, sp.isRocket ? 0.26 : 0.15);
+    spawnMuzzleFlash(sp.muzzle, sp.isRocket ? 0xf97316 : 0xfbc02d, sp.isRocket ? 0.14 : 0.075);
     if (sp.backblast) spawnMuzzleFlash(sp.backblast, 0xfef08a, 0.30);
     spawnBullet(sp.muzzle, Boolean(sp.isRocket));
     if (sp.eject && !sp.isRocket) spawnBrassCasing(sp.eject);
@@ -1748,20 +1767,27 @@
       }
     }
 
-    // Hoạt ảnh kéo bệ khóa nòng (lên đạn hoặc giật lùi khi bắn)
+    // Hoạt ảnh kéo bệ khóa nòng (GIỮ gọn trong hộp khóa nòng) & NÉN lò xo đẩy về tại vách sau
     if (sp && sp.bolt) {
       const bEntry = partEntries.find((e) => e.id === sp.bolt);
+      let offsetZ = 0;
+      if (sim.rackAnim > 0) {
+        sim.rackAnim = Math.max(0, sim.rackAnim - dt * 2.2);
+        offsetZ = -Math.sin(sim.rackAnim * Math.PI) * (sp.boltDist || 0.19);
+      } else if (sim.recoilAnim > 0) {
+        sim.recoilAnim = Math.max(0, sim.recoilAnim - dt * 8.5);
+        offsetZ = -Math.sin(sim.recoilAnim * Math.PI) * (sp.boltDist || 0.19);
+      }
       if (bEntry) {
-        let offsetZ = 0;
-        if (sim.rackAnim > 0) {
-          sim.rackAnim = Math.max(0, sim.rackAnim - dt * 2.2);
-          offsetZ = -Math.sin(sim.rackAnim * Math.PI) * (sp.boltDist || 0.28);
-        } else if (sim.recoilAnim > 0) {
-          sim.recoilAnim = Math.max(0, sim.recoilAnim - dt * 8.5);
-          offsetZ = -Math.sin(sim.recoilAnim * Math.PI) * (sp.boltDist || 0.28);
-        }
         bEntry.group.position.copy(bEntry.basePos).addScaledVector(bEntry.explodeVec, explodeFactor);
         bEntry.group.position.z += offsetZ;
+      }
+      if (sp.spring && weaponRoot) {
+        const spr = weaponRoot.getObjectByName(sp.spring);
+        if (spr) {
+          // Lò xo neo tại vách sau (-0.51), chỉ nén lại khi bệ khóa nòng lùi — TUYỆT ĐỐI không lòi ra ngoài báng!
+          spr.scale.z = Math.max(0.35, 1 + offsetZ / 0.34);
+        }
       }
     }
 

@@ -1,6 +1,6 @@
 {
-  "version": "1.3.1",
-  "buildNumber": 8,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.1/HocCuVuKhi3DBDBP-v1.3.1.apk",
-  "releaseNotes": "Nâng cấp v1.3.1: (1) Sửa chuẩn xác 100% vị trí trái/phải của toàn bộ 7 mẫu súng Blender (AK-47 & RPK tay kéo bệ khóa nòng và cần khóa an toàn đúng BÊN PHẢI; K54 cửa hất vỏ bên phải & chốt tháo băng bên trái; B41 kính PGO-7 bên trái; PK 12,7mm hộp đạn cấp băng bên trái & kính ngắm bên phải); (2) Bổ sung 7 mục mô phỏng 3D thuần hình ảnh (không chữ rườm rà) theo chuẩn GDQP: 1. Cấu tạo, 2. Tháo lắp, 3. Khóa AT (gạt 3 nấc), 4. Lên đạn, 5. Phát một, 6. Liên thanh (đạn bay ra & hất vỏ đạn sang phải), 7. X-Ray Slow-Motion."
+  "version": "1.3.2",
+  "buildNumber": 9,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.2/HocCuVuKhi3DBDBP-v1.3.2.apk",
+  "releaseNotes": "Sửa lỗi v1.3.2: (1) Tách riêng lò xo đẩy về (ak_spring) & cốt dẫn lò xo neo cố định vào vách sau hộp khóa nòng — khi lên đạn, bắn phát một, liên thanh và X-Ray, bệ khóa nòng chỉ lùi gọn trong hộp khóa nòng và lò xo nén lại đúng thực tế, tuyệt đối không còn lòi ra ngoài báng súng; (2) Thay chớp lửa cầu mờ khổng lồ bằng tia lửa nón sắc nét; (3) Hất vỏ đạn đồng văng cao sang bên phải tránh chạm tay cầm; (4) Nâng cấp X-Ray nhìn xuyên rõ cơ cấu bên trong (depthWrite=false)."
 }
