@@ -1440,7 +1440,7 @@
       e.group.rotation.set(0, 0, 0);
     });
     if (weaponRoot) {
-      ["ak_spring", "ak_spring_guide"].forEach((nm) => {
+      ["ak_spring", "ak_spring_guide", "ak_cleaning_rod", "ak_upper_hg", "ak_tooltube"].forEach((nm) => {
         const nd = weaponRoot.getObjectByName(nm);
         if (nd) {
           if (nd.userData._origPos) nd.position.copy(nd.userData._origPos);
@@ -1457,16 +1457,18 @@
     return x * x * (3 - 2 * x);
   }
 
-  // Kịch bản THÁO LẮP THÔNG THƯỜNG đúng quy trình cơ khí (phần cố định GIỮ YÊN trên thân súng)
-  // Mỗi bước có quỹ đạo thực tế theo 2 pha: trượt/xoay rời khớp -> rút hẳn ra vị trí bày trên bàn học cụ
+  // Kịch bản THÁO LẮP THÔNG THƯỜNG đúng 7 bước GDQP (tham chiếu tramgdqp.com/ThaoLapAKSo/)
+  // Phần cố định (hộp khóa nòng, nòng súng, ốp lót tay dưới, báng súng, bộ phận cò) GIỮ YÊN trên súng
   const FIELD_STRIP_STEPS = {
     ak47: [
-      { id: "ak_magazine", mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.22 }, // 1. Hộp tiếp đạn: bẻ trước, rút xuống
-      { id: "ak_cover",    mid: [0, 0.14, -0.08], end: [0, 0.36, -0.24], rotX: -0.16 }, // 4. Nắp hộp khóa nòng: nâng đuôi, nhấc lên-sau
-      { id: "ak_spring",   mid: [0, 0.08, -0.10], end: [0, 0.56, -0.62], rotX: 0.08, isRawNode: true }, // 5. Lò xo đẩy về: đẩy nhẹ, rút lên-sau
-      { id: "ak_spring_guide", mid: [0, 0.08, -0.10], end: [0, 0.56, -0.62], rotX: 0.08, isRawNode: true }, // 5b. Cốt dẫn lò xo đi cùng bộ đẩy về
-      { id: "ak_bolt",     mid: [0, 0.04, -0.28], end: [0, 0.42, -0.46], rotX: -0.08 }, // 6. Bệ khóa nòng: kéo hết về sau, nhấc lên
-      { id: "ak_handguard",mid: [0, 0.12, 0.04],  end: [0, 0.32, 0.16],  rotX: 0.12 }   // 7. Ốp lót tay & ống dẫn thoi: nâng sau, rút lên-trước
+      { id: "ak_magazine",     step: 1, mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.22 }, // B1: Hộp tiếp đạn — bẻ trước, rút xuống
+      { id: "ak_tooltube",     step: 2, mid: [0, 0, -0.18],    end: [0, -0.06, -0.46], rotX: 0.0, isRawNode: true }, // B2: Ống phụ tùng — rút từ hốc báng
+      { id: "ak_cleaning_rod", step: 3, mid: [0, -0.04, 0.35], end: [0, -0.12, 1.05],  rotX: 0.0, isRawNode: true }, // B3: Thông nòng — rút thẳng về trước
+      { id: "ak_cover",        step: 4, mid: [0, 0.14, -0.08], end: [0, 0.36, -0.24],  rotX: -0.16 }, // B4: Nắp hộp khóa nòng — nâng đuôi, nhấc lên-sau
+      { id: "ak_spring",       step: 5, mid: [0, 0.08, -0.08], end: [0, 0.56, -0.62],  rotX: 0.08, isRawNode: true }, // B5: Bộ phận đẩy về — đẩy nhẹ, nhấc rút ra
+      { id: "ak_spring_guide", step: 5, mid: [0, 0.08, -0.08], end: [0, 0.56, -0.62],  rotX: 0.08, isRawNode: true }, // B5b: Cốt dẫn lò xo đi cùng bộ đẩy về
+      { id: "ak_bolt",         step: 6, mid: [0, 0.04, -0.26], end: [0, 0.42, -0.46],  rotX: -0.08 }, // B6: Bệ khóa nòng & khóa nòng — lùi hết cỡ, nhấc lên
+      { id: "ak_upper_hg",     step: 7, mid: [0, 0.10, 0.04],  end: [0, 0.32, 0.16],   rotX: 0.12, isRawNode: true }  // B7: Ống dẫn thoi & ốp lót tay trên — ốp dưới giữ nguyên!
     ],
     stv215: [
       { id: "stv_magazine",  mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.20 },
@@ -1790,22 +1792,21 @@
         explodeFactor = f;
         partEntries.forEach((e) => e.group.position.copy(e.basePos).addScaledVector(e.explodeVec, f));
       } else if (activeSection === "thaolap") {
-        // Tháo lắp đúng quy trình từng bộ phận (giữ thân súng, nòng súng, báng súng cố định)
-        // Chu trình 14s: 0..6.5s Tháo từng bước -> 6.5..8.0s Dừng quan sát -> 8.0..14.0s Lắp ngược lại
+        // Tháo lắp đúng 7 bước chuẩn GDQP (phần cố định giữ nguyên trên súng)
+        // Chu trình 17s: 0..8.0s Tháo B1->B7 -> 8.0..9.5s Dừng quan sát -> 9.5..17.0s Lắp ngược B7->B1
         const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
-        const cyc = sectionTime % 14.0;
-        const n = Math.max(1, steps.length);
-        // Nhóm bước 5 (ak_spring + ak_spring_guide) chạy đồng thời
+        const cyc = sectionTime % 17.0;
+        const maxStep = steps.reduce((m, st, idx) => Math.max(m, st.step || (idx + 1)), 1);
         steps.forEach((st, idx) => {
-          const effIdx = st.id === "ak_spring_guide" ? idx - 1 : idx;
-          const effTotal = activeWeaponId === "ak47" ? n - 1 : n;
-          const stepDur = 0.95;
-          const tOut = (effIdx / Math.max(1, effTotal)) * 5.2;
-          const tIn = 8.0 + ((effTotal - 1 - effIdx) / Math.max(1, effTotal)) * 4.8;
+          const sNum = st.step || (idx + 1);
+          const sIdx = sNum - 1;
+          const stepDur = 0.90;
+          const tOut = (sIdx / maxStep) * 6.8;
+          const tIn = 9.5 + ((maxStep - 1 - sIdx) / maxStep) * 6.2;
           let factor = 0;
-          if (cyc >= tOut && cyc < 8.0) {
+          if (cyc >= tOut && cyc < 9.5) {
             factor = Math.min(1, (cyc - tOut) / stepDur);
-          } else if (cyc >= 8.0) {
+          } else if (cyc >= 9.5) {
             factor = Math.max(0, 1 - Math.max(0, cyc - tIn) / stepDur);
           }
           applyFieldStripStep(st, factor);
