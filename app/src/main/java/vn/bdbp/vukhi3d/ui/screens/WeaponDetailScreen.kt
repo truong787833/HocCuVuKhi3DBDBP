@@ -159,6 +159,8 @@ private fun Weapon3DTab(
     var wireframe by remember(weapon.id) { mutableStateOf(false) }
     var selectedPart by remember(weapon.id) { mutableStateOf<WeaponPart?>(null) }
     var selectedPartTitle by remember(weapon.id) { mutableStateOf("") }
+    var activeSection by remember(weapon.id) { mutableStateOf("") }
+    val supportsFiringSim = weapon.id in setOf("ak47", "stv215", "rpk", "k54", "ckc", "pk127", "b41")
 
     // Chế độ Đố vui 3D (chạm đúng bộ phận)
     var touchQuizActive by remember(weapon.id) { mutableStateOf(false) }
@@ -505,6 +507,60 @@ private fun Weapon3DTab(
                         )
                     )
 
+                    if (supportsFiringSim && !useRealGlbMode) {
+                        val visualSections = remember(weapon.id) {
+                            buildList {
+                                add("cautao" to "1. Cấu tạo")
+                                add("thaolap" to "2. Tháo lắp")
+                                if (weapon.id in setOf("ak47", "rpk")) {
+                                    add("khoaat" to "3. Khóa AT")
+                                }
+                                if (weapon.id in setOf("ak47", "stv215", "k54", "ckc")) {
+                                    add("lendan" to "4. Lên đạn")
+                                }
+                                if (weapon.id != "pk127") {
+                                    add("phatmot" to if (weapon.id == "b41") "3. Phóng đạn" else "5. Phát một")
+                                }
+                                if (weapon.id in setOf("ak47", "stv215", "rpk", "pk127")) {
+                                    add("lienthanh" to "6. Liên thanh")
+                                }
+                                add("xray" to "7. X-Ray")
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            visualSections.forEach { (key, label) ->
+                                FilterChip(
+                                    selected = activeSection == key,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        if (activeSection == key) {
+                                            activeSection = ""
+                                            explodePercent = 0f
+                                            webViewRef?.evaluateJavascript(
+                                                "window.WeaponEngine && window.WeaponEngine.stopVisualSection();",
+                                                null
+                                            )
+                                        } else {
+                                            activeSection = key
+                                            selectedPart = null
+                                            webViewRef?.evaluateJavascript(
+                                                "window.WeaponEngine && window.WeaponEngine.playVisualSection('$key');",
+                                                null
+                                            )
+                                        }
+                                    },
+                                    label = { Text(label, fontSize = 12.sp, maxLines = 1) }
+                                )
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -513,13 +569,14 @@ private fun Weapon3DTab(
                     ) {
                         OutlinedButton(
                             onClick = {
+                                activeSection = ""
                                 explodePercent = 0f
                                 autoRotate = false
                                 wireframe = false
                                 selectedPart = null
                                 selectedPartTitle = ""
                                 webViewRef?.evaluateJavascript(
-                                    "window.WeaponEngine && (window.WeaponEngine.setExplode(0), window.WeaponEngine.setAutoRotate(false), window.WeaponEngine.setWireframe(false), window.WeaponEngine.resetView());",
+                                    "window.WeaponEngine && (window.WeaponEngine.stopVisualSection(), window.WeaponEngine.setExplode(0), window.WeaponEngine.setAutoRotate(false), window.WeaponEngine.setWireframe(false), window.WeaponEngine.resetView());",
                                     null
                                 )
                             },
