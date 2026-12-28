@@ -1590,6 +1590,107 @@
     targetObj.rotation.x = rx;
   }
 
+  // ==================== BÀN TAY ẢO 3D CÓ KHỚP NGÓN (THÁO LẮP, GẠT KHÓA, LÊN ĐẠN) ====================
+  let virtualHand = null;
+  let handFingers = [];
+  let handThumb = null;
+  let handEnabled = true;
+
+  function ensureVirtualHand() {
+    if (virtualHand) return virtualHand;
+    const g = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0xe6bf9f,
+      roughness: 0.58,
+      metalness: 0.04,
+      transparent: true,
+      opacity: 0.84
+    });
+    const cuffMat = new THREE.MeshStandardMaterial({
+      color: 0x3f5432,
+      roughness: 0.78,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.90
+    });
+    // Cổ tay / tay áo quân phục
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.092, 0.30, 14), cuffMat);
+    wrist.rotation.z = Math.PI / 2;
+    wrist.position.set(-0.26, 0, 0);
+    g.add(wrist);
+
+    // Lòng bàn tay
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.068, 0.19), skinMat);
+    palm.position.set(-0.04, 0, 0);
+    g.add(palm);
+
+    // 4 ngón tay có khớp gập khi nắm bộ phận
+    handFingers = [];
+    const fZ = [-0.072, -0.024, 0.024, 0.072];
+    const fLen = [0.125, 0.14, 0.132, 0.108];
+    for (let i = 0; i < 4; i++) {
+      const fPivot = new THREE.Group();
+      fPivot.position.set(0.05, 0.01, fZ[i]);
+      const seg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.019, fLen[i], 8), skinMat);
+      seg1.rotation.z = Math.PI / 2;
+      seg1.position.set(fLen[i] / 2, 0, 0);
+      fPivot.add(seg1);
+      g.add(fPivot);
+      handFingers.push(fPivot);
+    }
+
+    // Ngón cái
+    const tPivot = new THREE.Group();
+    tPivot.position.set(-0.02, -0.015, 0.105);
+    const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.022, 0.115, 8), skinMat);
+    tMesh.rotation.x = Math.PI / 2;
+    tMesh.position.set(0.03, 0, 0.05);
+    tPivot.add(tMesh);
+    g.add(tPivot);
+    handThumb = tPivot;
+
+    g.visible = false;
+    g.scale.setScalar(0.82);
+    scene.add(g);
+    virtualHand = g;
+    return g;
+  }
+
+  const _handTargetVec = new THREE.Vector3();
+  const _handBox = new THREE.Box3();
+  function updateVirtualHand(targetWorldPos, gripAmount, show, dt) {
+    const h = ensureVirtualHand();
+    if (!handEnabled || !show || !targetWorldPos) {
+      h.visible = false;
+      return;
+    }
+    h.visible = true;
+    // Đặt bàn tay tiếp cận từ BÊN PHẢI súng (-X trong Three.js) để không che tầm nhìn camera
+    const goalX = targetWorldPos.x - 0.16;
+    const goalY = targetWorldPos.y + 0.06;
+    const goalZ = targetWorldPos.z;
+    const lerpK = Math.min(1, dt * 12);
+    h.position.x += (goalX - h.position.x) * lerpK;
+    h.position.y += (goalY - h.position.y) * lerpK;
+    h.position.z += (goalZ - h.position.z) * lerpK;
+    // Nghiêng nhẹ cổ tay cho tự nhiên khi nắm giữ
+    h.rotation.z = -0.18 - gripAmount * 0.14;
+    // Gập các ngón tay khi nắm (gripAmount = 1 -> gập nắm chặt)
+    const bend = -gripAmount * 0.95;
+    handFingers.forEach((fp) => { fp.rotation.z = bend; });
+    if (handThumb) handThumb.rotation.y = gripAmount * 0.55;
+  }
+
+  function getStepWorldCenter(step) {
+    if (!weaponRoot || !step) return null;
+    const node = weaponRoot.getObjectByName(step.id);
+    if (!node) return null;
+    node.updateMatrixWorld(true);
+    _handBox.setFromObject(node);
+    _handBox.getCenter(_handTargetVec);
+    return _handTargetVec.clone();
+  }
+
   function playVisualSectionInternal(secKey) {
     stopVisualSection();
     if (!secKey) return;
@@ -1848,11 +1949,12 @@
         explodeFactor = f;
         partEntries.forEach((e) => e.group.position.copy(e.basePos).addScaledVector(e.explodeVec, f));
       } else if (activeSection === "thaolap") {
-        // Tháo lắp đúng 7 bước chuẩn GDQP (phần cố định giữ nguyên trên súng)
-        // Chu trình 17s: 0..8.0s Tháo B1->B7 -> 8.0..9.5s Dừng quan sát -> 9.5..17.0s Lắp ngược B7->B1
+        // Tháo lắp đúng 7 bước chuẩn GDQP CÓ BÀN TAY ẢO 3D cầm nắm & đặt xuống thảm xanh
         const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
         const cyc = sectionTime % 17.0;
         const maxStep = steps.reduce((m, st, idx) => Math.max(m, st.step || (idx + 1)), 1);
+        let activeHandStep = null;
+        let handGrip = 0.2;
         steps.forEach((st, idx) => {
           const sNum = st.step || (idx + 1);
           const sIdx = sNum - 1;
@@ -1862,21 +1964,50 @@
           let factor = 0;
           if (cyc >= tOut && cyc < 9.5) {
             factor = Math.min(1, (cyc - tOut) / stepDur);
+            if (cyc <= tOut + stepDur + 0.15) {
+              activeHandStep = st;
+              handGrip = factor < 0.95 ? 0.92 : 0.18;
+            }
           } else if (cyc >= 9.5) {
             factor = Math.max(0, 1 - Math.max(0, cyc - tIn) / stepDur);
+            if (cyc >= tIn - 0.1 && cyc <= tIn + stepDur + 0.15) {
+              activeHandStep = st;
+              handGrip = factor > 0.05 ? 0.92 : 0.18;
+            }
           }
           applyFieldStripStep(st, factor);
         });
+        updateVirtualHand(activeHandStep ? getStepWorldCenter(activeHandStep) : null, handGrip, Boolean(activeHandStep), rawDt);
       } else if (activeSection === "khoaat") {
-        // Gạt tuần hoàn 3 nấc mỗi 1.5s: Khóa AT -> Liên thanh -> Phát một
+        // Gạt tuần hoàn 3 nấc mỗi 1.5s: Khóa AT -> Liên thanh -> Phát một kèm bàn tay ảo
         const slot = Math.floor(sectionTime / 1.5) % 3;
         sim.selectorTargetRot = slot === 0 ? -0.14 : (slot === 1 ? 0.08 : 0.24);
+        const selNode = sp && sp.selector && weaponRoot ? weaponRoot.getObjectByName(sp.selector) : null;
+        if (selNode) {
+          selNode.updateMatrixWorld(true);
+          _handBox.setFromObject(selNode);
+          _handBox.getCenter(_handTargetVec);
+          updateVirtualHand(_handTargetVec.clone(), 0.78, true, rawDt);
+        } else {
+          updateVirtualHand(null, 0, false, rawDt);
+        }
       } else if (activeSection === "lendan") {
         if (sim.rackAnim <= 0 && sectionTime > 1.8) {
           sectionTime = 0;
           sim.rackAnim = 1.0;
         }
+        const boltNode = sp && sp.bolt && weaponRoot ? weaponRoot.getObjectByName(sp.bolt) : null;
+        if (boltNode) {
+          boltNode.updateMatrixWorld(true);
+          _handBox.setFromObject(boltNode);
+          _handBox.getCenter(_handTargetVec);
+          _handTargetVec.x -= 0.08;
+          updateVirtualHand(_handTargetVec.clone(), sim.rackAnim > 0.05 ? 0.95 : 0.25, true, rawDt);
+        } else {
+          updateVirtualHand(null, 0, false, rawDt);
+        }
       } else if (activeSection === "phatmot" || activeSection === "xray") {
+        updateVirtualHand(null, 0, false, rawDt);
         const period = activeSection === "xray" ? 2.4 : 1.7;
         if (sectionTime >= period) {
           sectionTime = 0;
@@ -1884,12 +2015,15 @@
           executeSingleShot();
         }
       } else if (activeSection === "lienthanh") {
+        updateVirtualHand(null, 0, false, rawDt);
         if (sim.burstLeft <= 0 && sectionTime >= 2.1) {
           sectionTime = 0;
           if (sim.ammo < 6) sim.ammo = sp ? sp.maxAmmo : 30;
           sim.burstLeft = 6;
           sim.burstDelay = 0.05;
         }
+      } else {
+        updateVirtualHand(null, 0, false, rawDt);
       }
     }
 
@@ -1900,17 +2034,24 @@
         if (Math.floor(practice.elapsed) !== prevSec) notifyPracticeUi();
       }
       const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
+      let movingStep = null;
       steps.forEach((st, idx) => {
         const sNum = st.step || (idx + 1);
         const a = practice.anims[sNum];
         if (!a) return;
-        if (Math.abs(a.cur - a.target) > 0.002) {
+        if (Math.abs(a.cur - a.target) > 0.004) {
           a.cur += (a.target - a.cur) * Math.min(1, rawDt * 4.5);
+          movingStep = st;
         } else {
           a.cur = a.target;
         }
         applyFieldStripStep(st, a.cur);
       });
+      if (movingStep) {
+        updateVirtualHand(getStepWorldCenter(movingStep), 0.92, true, rawDt);
+      } else if (!activeSection) {
+        updateVirtualHand(null, 0, false, rawDt);
+      }
       if (practice.wrongTimer > 0) {
         practice.wrongTimer -= rawDt;
         if (practice.wrongTimer <= 0 && practice.wrongNode) {
@@ -2164,10 +2305,11 @@
     reloadMag: function () { reloadMagInternal(); },
     toggleCover: function () { toggleCoverInternal(); },
     playVisualSection: function (secKey) { practice.active = false; playVisualSectionInternal(secKey); },
-    stopVisualSection: function () { stopPracticeInternal(); },
+    stopVisualSection: function () { updateVirtualHand(null, 0, false, 0.016); stopPracticeInternal(); },
     startPractice: function () { startPracticeInternal(); },
-    stopPractice: function () { stopPracticeInternal(); },
+    stopPractice: function () { updateVirtualHand(null, 0, false, 0.016); stopPracticeInternal(); },
     hintPractice: function () { hintPracticeInternal(); },
+    setShowHand: function (enabled) { handEnabled = Boolean(enabled); if (!handEnabled && virtualHand) virtualHand.visible = false; },
     setExplode: function (percent) {
       explodeFactor = Math.max(0, Math.min(1, Number(percent) / 100));
       partEntries.forEach((entry) => {

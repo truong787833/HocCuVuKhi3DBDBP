@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "buildNumber": 12,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.4.0/HocCuVuKhi3DBDBP-v1.4.0.apk",
-  "releaseNotes": "Nâng cấp lớn v1.4.0 (giao diện & thao trường chuẩn Trạm GDQP): (1) Bổ sung bàn gỗ huấn luyện + tấm thảm xanh lá quân đội + 2 giá đỡ gỗ đặt súng trên nền thao trường sáng rõ, góc camera nhìn chếch mặt phải súng; (2) Khi tháo súng, từng bộ phận xếp gọn xuống thảm xanh từ phải qua trái đúng quy định; (3) Thêm chế độ 'Thực hành' tự bấm tháo/lắp trực tiếp trên mô hình 3D kèm đồng hồ bấm giờ (00:00), bộ đếm lỗi (SAI), nháy đỏ khi chạm sai và nút Gợi ý nháy vàng bộ phận đúng."
+  "version": "1.4.1",
+  "buildNumber": 13,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.4.1/HocCuVuKhi3DBDBP-v1.4.1.apk",
+  "releaseNotes": "Nâng cấp v1.4.1: Bổ sung bàn tay ảo 3D có khớp ngón tay (tay áo quân phục xanh lá, da mờ bán trong suốt không che súng) tự động vươn ra cầm nắm từng bộ phận tháo/lắp đặt xuống thảm xanh trong chế độ '2. Hướng dẫn' và '🛠 Thực hành', đồng thời gạt cần khóa an toàn ở mục '3. Khóa AT' và kéo bệ khóa nòng ở mục '4. Lên đạn'."
 }
