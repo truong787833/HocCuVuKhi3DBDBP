@@ -1,6 +1,6 @@
 {
-  "version": "1.3.2",
-  "buildNumber": 9,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.2/HocCuVuKhi3DBDBP-v1.3.2.apk",
-  "releaseNotes": "Sửa lỗi v1.3.2: (1) Tách riêng lò xo đẩy về (ak_spring) & cốt dẫn lò xo neo cố định vào vách sau hộp khóa nòng — khi lên đạn, bắn phát một, liên thanh và X-Ray, bệ khóa nòng chỉ lùi gọn trong hộp khóa nòng và lò xo nén lại đúng thực tế, tuyệt đối không còn lòi ra ngoài báng súng; (2) Thay chớp lửa cầu mờ khổng lồ bằng tia lửa nón sắc nét; (3) Hất vỏ đạn đồng văng cao sang bên phải tránh chạm tay cầm; (4) Nâng cấp X-Ray nhìn xuyên rõ cơ cấu bên trong (depthWrite=false)."
+  "version": "1.3.3",
+  "buildNumber": 10,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.3.3/HocCuVuKhi3DBDBP-v1.3.3.apk",
+  "releaseNotes": "Nâng cấp v1.3.3: Chuẩn hóa mục 2. Tháo lắp theo đúng quy trình cơ khí thực tế (không còn tách rời nổ tung cả nòng/báng/hộp khóa nòng). Với AK-47: (1) Bẻ trước rút hộp tiếp đạn xuống -> (2) Nâng đuôi nhấc nắp hộp khóa nòng lên-sau -> (3) Đẩy nhẹ rồi rút lò xo & cốt dẫn lò xo lên-sau -> (4) Kéo bệ khóa nòng hết về sau rồi nhấc lên -> (5) Nâng sau rút ốp lót tay trên -> rồi tự lắp ngược lại đúng thứ tự. Chuẩn hóa tương tự cho STV-215, K54, B41, CKC, RPK và PK 12,7 mm."
 }

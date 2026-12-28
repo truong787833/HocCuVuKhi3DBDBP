@@ -1435,9 +1435,101 @@
     }
     sim.coverOpen = false;
     explodeFactor = 0;
-    partEntries.forEach((e) => e.group.position.copy(e.basePos));
+    partEntries.forEach((e) => {
+      e.group.position.copy(e.basePos);
+      e.group.rotation.set(0, 0, 0);
+    });
+    if (weaponRoot) {
+      ["ak_spring", "ak_spring_guide"].forEach((nm) => {
+        const nd = weaponRoot.getObjectByName(nm);
+        if (nd) {
+          if (nd.userData._origPos) nd.position.copy(nd.userData._origPos);
+          nd.rotation.set(0, 0, 0);
+        }
+      });
+    }
     const el = document.getElementById("status-pill");
     if (el) el.style.display = "";
+  }
+
+  function easeInOut(t) {
+    const x = Math.max(0, Math.min(1, t));
+    return x * x * (3 - 2 * x);
+  }
+
+  // Kịch bản THÁO LẮP THÔNG THƯỜNG đúng quy trình cơ khí (phần cố định GIỮ YÊN trên thân súng)
+  // Mỗi bước có quỹ đạo thực tế theo 2 pha: trượt/xoay rời khớp -> rút hẳn ra vị trí bày trên bàn học cụ
+  const FIELD_STRIP_STEPS = {
+    ak47: [
+      { id: "ak_magazine", mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.22 }, // 1. Hộp tiếp đạn: bẻ trước, rút xuống
+      { id: "ak_cover",    mid: [0, 0.14, -0.08], end: [0, 0.36, -0.24], rotX: -0.16 }, // 4. Nắp hộp khóa nòng: nâng đuôi, nhấc lên-sau
+      { id: "ak_spring",   mid: [0, 0.08, -0.10], end: [0, 0.56, -0.62], rotX: 0.08, isRawNode: true }, // 5. Lò xo đẩy về: đẩy nhẹ, rút lên-sau
+      { id: "ak_spring_guide", mid: [0, 0.08, -0.10], end: [0, 0.56, -0.62], rotX: 0.08, isRawNode: true }, // 5b. Cốt dẫn lò xo đi cùng bộ đẩy về
+      { id: "ak_bolt",     mid: [0, 0.04, -0.28], end: [0, 0.42, -0.46], rotX: -0.08 }, // 6. Bệ khóa nòng: kéo hết về sau, nhấc lên
+      { id: "ak_handguard",mid: [0, 0.12, 0.04],  end: [0, 0.32, 0.16],  rotX: 0.12 }   // 7. Ốp lót tay & ống dẫn thoi: nâng sau, rút lên-trước
+    ],
+    stv215: [
+      { id: "stv_magazine",  mid: [0, -0.22, 0.14], end: [0, -0.58, 0.24], rotX: -0.20 },
+      { id: "stv_cover",     mid: [0, 0.14, -0.06], end: [0, 0.36, -0.22], rotX: -0.14 },
+      { id: "stv_bolt",      mid: [0, 0.04, -0.26], end: [0, 0.42, -0.44], rotX: -0.08 },
+      { id: "stv_handguard", mid: [0, 0.12, 0.04],  end: [0, 0.32, 0.16],  rotX: 0.10 }
+    ],
+    k54: [
+      { id: "k54_magazine", mid: [0, -0.28, -0.06], end: [0, -0.66, -0.16], rotX: 0.0 },
+      { id: "k54_slide",    mid: [0, 0.0, 0.28],    end: [0, 0.34, 0.42],   rotX: 0.0 },
+      { id: "k54_spring",   mid: [0, -0.08, 0.26],  end: [0, -0.22, 0.62],  rotX: 0.0 },
+      { id: "k54_barrel",   mid: [0, 0.10, 0.24],   end: [0, 0.22, 0.72],   rotX: 0.0 }
+    ],
+    b41: [
+      { id: "b41_warhead", mid: [0, 0, 0.48],     end: [0, 0, 1.05],     rotX: 0.0 },
+      { id: "b41_booster", mid: [0, 0, 0.28],     end: [0, 0, 0.62],     rotX: 0.0 },
+      { id: "b41_sight",   mid: [0.28, 0.06, 0],  end: [0.68, 0.28, 0.06], rotX: 0.0 }
+    ],
+    ckc: [
+      { id: "ckc_magazine", mid: [0, -0.26, 0.08], end: [0, -0.52, 0.16], rotX: -0.20 },
+      { id: "ckc_bolt",     mid: [0, 0.04, -0.22], end: [0, 0.38, -0.38], rotX: -0.08 }
+    ],
+    rpk: [
+      { id: "rpk_magazine", mid: [0, -0.22, 0.14], end: [0, -0.62, 0.26], rotX: -0.22 },
+      { id: "rpk_cover",    mid: [0, 0.14, -0.08], end: [0, 0.36, -0.24], rotX: -0.15 },
+      { id: "rpk_bipod",    mid: [0, -0.24, 0.08], end: [0, -0.48, 0.22], rotX: 0.0 }
+    ],
+    pk127: [
+      { id: "pk127_ammo",   mid: [0.24, 0.04, 0], end: [0.62, 0.14, 0],  rotX: 0.0 },
+      { id: "pk127_sight",  mid: [-0.18, 0.18, 0],end: [-0.46, 0.44, 0], rotX: 0.0 },
+      { id: "pk127_barrel", mid: [0, 0, 0.35],    end: [0, 0.10, 0.78],  rotX: 0.0 }
+    ]
+  };
+
+  function applyFieldStripStep(step, factor) {
+    let targetObj = null;
+    let basePos = null;
+    if (step.isRawNode) {
+      targetObj = weaponRoot && weaponRoot.getObjectByName(step.id);
+      if (!targetObj) return;
+      if (!targetObj.userData._origPos) targetObj.userData._origPos = targetObj.position.clone();
+      basePos = targetObj.userData._origPos;
+    } else {
+      const entry = partEntries.find((e) => e.id === step.id);
+      if (!entry) return;
+      targetObj = entry.group;
+      basePos = entry.basePos;
+    }
+    const f = easeInOut(factor);
+    let dx = 0, dy = 0, dz = 0, rx = 0;
+    if (f <= 0.45) {
+      const t = f / 0.45;
+      dx = step.mid[0] * t; dy = step.mid[1] * t; dz = step.mid[2] * t;
+      rx = (step.rotX || 0) * t;
+    } else {
+      const t = (f - 0.45) / 0.55;
+      dx = step.mid[0] + (step.end[0] - step.mid[0]) * t;
+      dy = step.mid[1] + (step.end[1] - step.mid[1]) * t;
+      dz = step.mid[2] + (step.end[2] - step.mid[2]) * t;
+      rx = (step.rotX || 0) * (1 - t * 0.35);
+    }
+    targetObj.position.set(basePos.x + dx, basePos.y + dy, basePos.z + dz);
+    targetObj.rotation.x = rx;
   }
 
   function playVisualSectionInternal(secKey) {
@@ -1698,30 +1790,25 @@
         explodeFactor = f;
         partEntries.forEach((e) => e.group.position.copy(e.basePos).addScaledVector(e.explodeVec, f));
       } else if (activeSection === "thaolap") {
-        // Chu trình 10 giây: tháo lần lượt Hộp đạn -> Nắp -> Bệ khóa nòng -> Ốp lót tay -> Báng -> lắp ngược lại
-        const cyc = sectionTime % 10.0;
-        const order = ["ak_magazine", "ak_cover", "ak_bolt", "ak_handguard", "ak_stock", "ak_barrel",
-                       "stv_magazine", "stv_cover", "stv_bolt", "stv_handguard", "stv_stock", "stv_barrel",
-                       "k54_magazine", "k54_slide", "k54_barrel", "k54_spring",
-                       "b41_warhead", "b41_booster", "b41_sight", "b41_wood",
-                       "ckc_magazine", "ckc_bolt", "ckc_barrel",
-                       "rpk_magazine", "rpk_cover", "rpk_bipod", "rpk_stock",
-                       "pk127_ammo", "pk127_sight", "pk127_barrel"];
-        const ordered = partEntries.slice().sort((a, b) => {
-          const ia = order.indexOf(a.id); const ib = order.indexOf(b.id);
-          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-        });
-        const count = Math.max(1, ordered.length);
-        ordered.forEach((entry, idx) => {
-          const tStart = (idx / count) * 4.5;
-          const tReturn = 5.5 + ((count - 1 - idx) / count) * 4.0;
+        // Tháo lắp đúng quy trình từng bộ phận (giữ thân súng, nòng súng, báng súng cố định)
+        // Chu trình 14s: 0..6.5s Tháo từng bước -> 6.5..8.0s Dừng quan sát -> 8.0..14.0s Lắp ngược lại
+        const steps = FIELD_STRIP_STEPS[activeWeaponId] || FIELD_STRIP_STEPS.ak47;
+        const cyc = sectionTime % 14.0;
+        const n = Math.max(1, steps.length);
+        // Nhóm bước 5 (ak_spring + ak_spring_guide) chạy đồng thời
+        steps.forEach((st, idx) => {
+          const effIdx = st.id === "ak_spring_guide" ? idx - 1 : idx;
+          const effTotal = activeWeaponId === "ak47" ? n - 1 : n;
+          const stepDur = 0.95;
+          const tOut = (effIdx / Math.max(1, effTotal)) * 5.2;
+          const tIn = 8.0 + ((effTotal - 1 - effIdx) / Math.max(1, effTotal)) * 4.8;
           let factor = 0;
-          if (cyc >= tStart && cyc < 5.5) {
-            factor = Math.min(1, (cyc - tStart) / 0.65);
-          } else if (cyc >= 5.5) {
-            factor = Math.max(0, 1 - Math.max(0, cyc - tReturn) / 0.65);
+          if (cyc >= tOut && cyc < 8.0) {
+            factor = Math.min(1, (cyc - tOut) / stepDur);
+          } else if (cyc >= 8.0) {
+            factor = Math.max(0, 1 - Math.max(0, cyc - tIn) / stepDur);
           }
-          entry.group.position.copy(entry.basePos).addScaledVector(entry.explodeVec, factor);
+          applyFieldStripStep(st, factor);
         });
       } else if (activeSection === "khoaat") {
         // Gạt tuần hoàn 3 nấc mỗi 1.5s: Khóa AT -> Liên thanh -> Phát một
