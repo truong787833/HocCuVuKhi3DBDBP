@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "buildNumber": 13,
-  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.4.1/HocCuVuKhi3DBDBP-v1.4.1.apk",
-  "releaseNotes": "Nâng cấp v1.4.1: Bổ sung bàn tay ảo 3D có khớp ngón tay (tay áo quân phục xanh lá, da mờ bán trong suốt không che súng) tự động vươn ra cầm nắm từng bộ phận tháo/lắp đặt xuống thảm xanh trong chế độ '2. Hướng dẫn' và '🛠 Thực hành', đồng thời gạt cần khóa an toàn ở mục '3. Khóa AT' và kéo bệ khóa nòng ở mục '4. Lên đạn'."
+  "version": "1.4.2",
+  "buildNumber": 14,
+  "apkUrl": "https://github.com/truong787833/HocCuVuKhi3DBDBP/releases/download/v1.4.2/HocCuVuKhi3DBDBP-v1.4.2.apk",
+  "releaseNotes": "Sửa lỗi v1.4.2: (1) Xóa bàn gỗ, thảm xanh và nền cỏ — trả lại không gian studio tối + lưới tọa độ sắc nét như cũ; (2) Sửa phóng đạn B41: ẩn đầu đạn trên ống phóng khi khai hỏa và phóng thật quả đạn PG-7 kèm lửa đuôi thẳng dọc trục ống phóng + luồng phụt phía sau, tự nạp lại trước lượt bắn sau; (3) Đồng bộ tọa độ chính xác bằng toRootLocal() sau auto-scale/center để viên đạn bay đúng tâm đầu nòng và vỏ đạn văng đúng cửa hất vỏ trên toàn bộ 7 súng (AK-47, STV-215, RPK, K54, CKC, PK 12,7 mm, B41)."
 }

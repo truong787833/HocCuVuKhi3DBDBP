@@ -5,24 +5,22 @@
   const pinsLayer = document.getElementById("pins-layer");
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xc8dad2);
-  scene.fog = new THREE.Fog(0xc8dad2, 8, 22);
+  scene.background = new THREE.Color(0x1b241f);
 
   const camera = new THREE.PerspectiveCamera(
-    38,
+    42,
     container.clientWidth / Math.max(1, container.clientHeight),
     0.05,
     100
   );
-  // Góc nhìn chuẩn GDQP: chếch trên xuống chính diện BÊN PHẢI súng (báng bên trái, đầu nòng hướng phải)
-  camera.position.set(-2.95, 1.38, 0.35);
+  camera.position.set(-2.45, 1.10, 2.55);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.25;
   container.insertBefore(renderer.domElement, pinsLayer);
 
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -32,63 +30,26 @@
   controls.maxDistance = 12;
   controls.autoRotateSpeed = 2.0;
 
-  // Ánh sáng thao trường tự nhiên 4 điểm
-  const hemiLight = new THREE.HemisphereLight(0xf8fcf8, 0x455a45, 1.25);
+  // Ánh sáng studio 4 điểm giúp nổi bật kim loại thép xanh đen & gỗ óc chó từ Blender
+  const hemiLight = new THREE.HemisphereLight(0xf2faf4, 0x2a3830, 1.15);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfffdf2, 1.65);
-  keyLight.position.set(-4, 7, 4);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+  keyLight.position.set(4, 6, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xfff0c8, 0.75);
-  rimLight.position.set(5, 3, -4);
+  const rimLight = new THREE.DirectionalLight(0xfff0c8, 0.95);
+  rimLight.position.set(-5, 3, -4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xd8eee0, 0.65);
-  fillLight.position.set(-2, -2, -4);
+  const fillLight = new THREE.DirectionalLight(0xd8eee0, 0.72);
+  fillLight.position.set(-2, -3, 4);
   scene.add(fillLight);
 
-  // Sân cỏ thao trường phía dưới bàn
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x4d623b, roughness: 0.95, metalness: 0.0 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -1.78;
-  scene.add(ground);
-
-  // Bàn gỗ huấn luyện + Tấm thảm xanh lá quân đội + 2 Giá đỡ gỗ (giống chuẩn Trạm GDQP)
-  const tableGroup = new THREE.Group();
-  const tableWoodMat = new THREE.MeshStandardMaterial({ color: 0x9b7042, roughness: 0.68, metalness: 0.05 });
-  const matGreenMat = new THREE.MeshStandardMaterial({ color: 0x3b7a57, roughness: 0.86, metalness: 0.02 });
-  const standWoodMat = new THREE.MeshStandardMaterial({ color: 0x80532c, roughness: 0.62, metalness: 0.06 });
-
-  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 3.85), tableWoodMat);
-  tableTop.position.set(0, -0.78, 0);
-  tableGroup.add(tableTop);
-
-  const greenMat = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.02, 3.45), matGreenMat);
-  greenMat.position.set(0, -0.71, 0);
-  tableGroup.add(greenMat);
-
-  // 4 chân bàn gỗ
-  [[-1.02, -0.78, -1.72], [1.02, -0.78, -1.72], [-1.02, -0.78, 1.72], [1.02, -0.78, 1.72]].forEach((lp) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.0, 0.11), standWoodMat);
-    leg.position.set(lp[0], -1.28, lp[2]);
-    tableGroup.add(leg);
-  });
-
-  // 2 giá đỡ gỗ đặt súng trên mặt thảm xanh
-  [-0.58, 0.56].forEach((sz) => {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.14), standWoodMat);
-    base.position.set(0, -0.68, sz);
-    tableGroup.add(base);
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), standWoodMat);
-    post.position.set(0, -0.37, sz);
-    tableGroup.add(post);
-    const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.12), standWoodMat);
-    cradle.position.set(0, -0.07, sz);
-    tableGroup.add(cradle);
-  });
-  scene.add(tableGroup);
+  // Lưới tọa độ chiến thuật
+  const grid = new THREE.GridHelper(10, 20, 0x3b6e4a, 0x24332a);
+  grid.position.y = -1.15;
+  scene.add(grid);
 
   let weaponRoot = null;
   let partEntries = []; // { id, name, group, basePos, explodeVec, pinEl, localAnchor }
@@ -1247,6 +1208,9 @@
     const scale = 2.65 / maxDim;
     gltfScene.scale.setScalar(scale);
     gltfScene.position.sub(center.multiplyScalar(scale));
+    if (typeof setGltfTransform === "function") {
+      setGltfTransform(scale, gltfScene.position);
+    }
 
     const root = new THREE.Group();
     root.add(gltfScene);
@@ -1352,8 +1316,8 @@
   }
 
   function resetCamera() {
-    camera.position.set(-2.95, 1.38, 0.35);
-    controls.target.set(0, -0.15, 0);
+    camera.position.set(-2.45, 1.10, 2.55);
+    controls.target.set(0, 0, 0);
     controls.update();
   }
 
@@ -1424,14 +1388,30 @@
     selectorTargetRot: -0.14
   };
 
+  // Biến đổi chính xác tọa độ tâm nòng & cửa hất vỏ từ Blender sang weaponRoot (khớp 100% sau auto-scale/center!)
+  let gltfScale = 1.0;
+  const gltfOffset = new THREE.Vector3(0, 0, 0);
+  function setGltfTransform(s, pos) {
+    gltfScale = s;
+    gltfOffset.copy(pos);
+  }
+  function toRootLocal(blPt) {
+    return [
+      blPt[0] * gltfScale + gltfOffset.x,
+      blPt[1] * gltfScale + gltfOffset.y,
+      blPt[2] * gltfScale + gltfOffset.z
+    ];
+  }
+
+  // Tọa độ chính xác trong hệ trục Blender đã xuất (X = -right, Y = up, Z = +fwd)
   const SIM_SPECS = {
-    ak47: { maxAmmo: 30, bolt: "ak_bolt", spring: "ak_spring", cover: "ak_cover", selector: "ak_selector", muzzle: [0, 0.055, 1.56], eject: [-0.075, 0.095, 0.02], boltDist: 0.19 },
-    stv215: { maxAmmo: 30, bolt: "stv_bolt", spring: null, cover: "stv_cover", selector: null, muzzle: [0, 0.05, 1.38], eject: [-0.075, 0.095, 0.02], boltDist: 0.18 },
-    rpk: { maxAmmo: 40, bolt: null, spring: null, cover: "rpk_cover", selector: "rpk_selector", muzzle: [0, 0.06, 1.56], eject: [-0.075, 0.095, 0.02], boltDist: 0.16 },
-    k54: { maxAmmo: 8, bolt: "k54_slide", spring: null, cover: null, selector: null, muzzle: [0, 0.22, 1.32], eject: [-0.085, 0.24, 0.08], boltDist: 0.16 },
-    ckc: { maxAmmo: 10, bolt: "ckc_bolt", spring: null, cover: null, selector: null, muzzle: [0, 0.06, 1.52], eject: [-0.065, 0.14, 0.0], boltDist: 0.18 },
-    pk127: { maxAmmo: 50, bolt: null, spring: null, cover: null, selector: null, muzzle: [0, 0.26, 1.58], eject: [-0.095, 0.22, -0.15], boltDist: 0.14 },
-    b41: { maxAmmo: 1, bolt: null, spring: null, cover: null, selector: null, muzzle: [0, 0.05, 1.50], backblast: [0, 0.05, -1.25], isRocket: true }
+    ak47:   { maxAmmo: 30, bolt: "ak_bolt",   spring: "ak_spring", cover: "ak_cover",   selector: "ak_selector",  muzzle: [0, 0.055, 1.73], eject: [-0.062, 0.075, 0.02], boltDist: 0.19 },
+    stv215: { maxAmmo: 30, bolt: "stv_bolt",  spring: null,        cover: "stv_cover",  selector: null,           muzzle: [0, 0.055, 1.33], eject: [-0.062, 0.075, 0.02], boltDist: 0.18 },
+    rpk:    { maxAmmo: 40, bolt: null,        spring: null,        cover: "rpk_cover",  selector: "rpk_selector", muzzle: [0, 0.055, 1.96], eject: [-0.062, 0.075, 0.02], boltDist: 0.16 },
+    k54:    { maxAmmo: 8,  bolt: "k54_slide", spring: null,        cover: null,         selector: null,           muzzle: [0, 0.145, 0.62], eject: [-0.060, 0.165, 0.04], boltDist: 0.16 },
+    ckc:    { maxAmmo: 10, bolt: "ckc_bolt",  spring: null,        cover: null,         selector: null,           muzzle: [0, 0.055, 1.62], eject: [-0.056, 0.115, 0.02], boltDist: 0.18 },
+    pk127:  { maxAmmo: 50, bolt: null,        spring: null,        cover: null,         selector: null,           muzzle: [0, 0.450, 2.05], eject: [-0.110, 0.450, -0.10], boltDist: 0.14 },
+    b41:    { maxAmmo: 1,  bolt: null,        spring: null,        cover: null,         selector: null,           muzzle: [0, 0.050, 1.08], backblast: [0, 0.050, -1.32], isRocket: true, rocketParts: ["b41_warhead", "b41_booster"] }
   };
 
   let simModeVisualOnly = false;
@@ -1495,6 +1475,12 @@
       e.group.position.copy(e.basePos);
       e.group.rotation.set(0, 0, 0);
     });
+    if (sp && sp.rocketParts && weaponRoot) {
+      sp.rocketParts.forEach((rn) => {
+        const nd = weaponRoot.getObjectByName(rn);
+        if (nd) nd.visible = true;
+      });
+    }
     if (weaponRoot) {
       ["ak_spring", "ak_spring_guide", "ak_cleaning_rod", "ak_upper_hg", "ak_tooltube"].forEach((nm) => {
         const nd = weaponRoot.getObjectByName(nm);
@@ -1851,14 +1837,50 @@
   function spawnBullet(pos, isRocket) {
     const fx = ensureFx();
     if (!fx) return;
-    const geo = isRocket
-      ? new THREE.CylinderGeometry(0.055, 0.035, 0.36, 12)
-      : new THREE.CylinderGeometry(0.012, 0.014, 0.14, 10);
-    const mat = new THREE.MeshBasicMaterial({ color: isRocket ? 0xf97316 : 0xfacc15 });
+    if (isRocket) {
+      // Đầu đạn chống tăng PG-7 bay thẳng dọc trục ống phóng B41
+      const rg = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.055, 0.28, 16),
+        new THREE.MeshStandardMaterial({ color: 0x3b4d2b, roughness: 0.55, metalness: 0.2 })
+      );
+      body.rotation.x = Math.PI / 2;
+      body.position.z = 0.06;
+      rg.add(body);
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.30, 16),
+        new THREE.MeshStandardMaterial({ color: 0x3b4d2b, roughness: 0.55, metalness: 0.2 })
+      );
+      cone.rotation.x = Math.PI / 2;
+      cone.position.z = 0.35;
+      rg.add(cone);
+      const tail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.036, 0.42, 12),
+        new THREE.MeshStandardMaterial({ color: 0xc99626, roughness: 0.35, metalness: 0.7 })
+      );
+      tail.rotation.x = Math.PI / 2;
+      tail.position.z = -0.25;
+      rg.add(tail);
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.06, 0.32, 10),
+        new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.92 })
+      );
+      flame.rotation.x = -Math.PI / 2;
+      flame.position.z = -0.60;
+      rg.add(flame);
+      rg.scale.setScalar(gltfScale);
+      rg.position.set(pos[0], pos[1], pos[2]);
+      rg.userData = { velZ: 6.2, life: 1.15 };
+      fx.add(rg);
+      simBullets.push(rg);
+      return;
+    }
+    const geo = new THREE.CylinderGeometry(0.011 * gltfScale, 0.013 * gltfScale, 0.14 * gltfScale, 10);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
     const b = new THREE.Mesh(geo, mat);
     b.rotation.x = Math.PI / 2;
     b.position.set(pos[0], pos[1], pos[2]);
-    b.userData = { velZ: isRocket ? 7.0 : 12.0, life: 0.85 };
+    b.userData = { velZ: 12.0, life: 0.85 };
     fx.add(b);
     simBullets.push(b);
   }
@@ -1867,7 +1889,7 @@
     const fx = ensureFx();
     if (!fx) return;
     const c = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.013, 0.015, 0.085, 8),
+      new THREE.CylinderGeometry(0.013 * gltfScale, 0.015 * gltfScale, 0.085 * gltfScale, 8),
       MAT.brass.clone()
     );
     c.position.set(pos[0], pos[1], pos[2]);
@@ -1890,10 +1912,18 @@
     }
     sim.ammo = Math.max(0, sim.ammo - 1);
     sim.recoilAnim = 1.0;
-    spawnMuzzleFlash(sp.muzzle, sp.isRocket ? 0xf97316 : 0xfbc02d, sp.isRocket ? 0.14 : 0.075);
-    if (sp.backblast) spawnMuzzleFlash(sp.backblast, 0xfef08a, 0.30);
-    spawnBullet(sp.muzzle, Boolean(sp.isRocket));
-    if (sp.eject && !sp.isRocket) spawnBrassCasing(sp.eject);
+    const muzzlePt = toRootLocal(sp.muzzle);
+    spawnMuzzleFlash(muzzlePt, sp.isRocket ? 0xf97316 : 0xfbc02d, sp.isRocket ? 0.14 : 0.068);
+    if (sp.backblast) spawnMuzzleFlash(toRootLocal(sp.backblast), 0xfef08a, 0.22);
+    if (sp.isRocket && sp.rocketParts && weaponRoot) {
+      // Ẩn đầu đạn gắn trên ống phóng khi quả đạn bay đi!
+      sp.rocketParts.forEach((rn) => {
+        const nd = weaponRoot.getObjectByName(rn);
+        if (nd) nd.visible = false;
+      });
+    }
+    spawnBullet(muzzlePt, Boolean(sp.isRocket));
+    if (sp.eject && !sp.isRocket) spawnBrassCasing(toRootLocal(sp.eject));
     setStatusPill("💥 Đã bắn! Đạn bay ra & hất vỏ sang phải • Còn " + sim.ammo + "/" + sim.maxAmmo);
   }
 
@@ -2009,6 +2039,13 @@
       } else if (activeSection === "phatmot" || activeSection === "xray") {
         updateVirtualHand(null, 0, false, rawDt);
         const period = activeSection === "xray" ? 2.4 : 1.7;
+        // Với B41: hiện lại đạn trên ống phóng trước lượt bắn kế tiếp 0.45s
+        if (sp && sp.isRocket && sp.rocketParts && weaponRoot && sectionTime >= period - 0.45 && sectionTime < period) {
+          sp.rocketParts.forEach((rn) => {
+            const nd = weaponRoot.getObjectByName(rn);
+            if (nd) nd.visible = true;
+          });
+        }
         if (sectionTime >= period) {
           sectionTime = 0;
           if (sim.ammo <= 1) sim.ammo = sp ? sp.maxAmmo : 30;
